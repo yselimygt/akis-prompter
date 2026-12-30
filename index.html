@@ -282,8 +282,15 @@ article,#panel{transition:border-color .18s,opacity .2s}
 </style>
 <dialog id="joinBox"><form id="pinForm"><h2>Kodla bağlan</h2><p>İlk telefonda “Telefon bağla”ya dokun. Ekrandaki dört rakamı buraya gir.</p><input aria-label="4 haneli kod" id="pinField" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" autocomplete="off" required><button type="button" id="cancelPin">Vazgeç</button><button type="submit" id="sendPin" class="go">Bağlan</button></form></dialog>
 <dialog id="approval"><h2>Kumanda isteği</h2><p>İkinci telefonda da bu sayı görünüyorsa onayla.</p><b id="confirmTag"></b><button id="decline">Reddet</button><button class="go" id="accept">Onayla</button></dialog>
-<main id="editor">
-<header><strong><i></i>Akış</strong><small class="version">TELEPROMPTER</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="scan" aria-label="QR okut" title="QR okut"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M6 12h12"/><path d="M7 7h3v2H7zM14 7h3v2h-3zM7 15h3v2H7zM14 15v2h3"/></svg><span>QR okut</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header>
+<style>
+#suggest{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:#202b20;border:1px solid #42543b;margin:0;grid-column:1/-1}
+#suggest span{flex:1;line-height:1.32;font-size:14px;font-weight:600}
+#suggest small{display:block;margin-top:3px;color:#c1ccba;font-size:12px;font-weight:400}
+#suggest button{min-width:40px;padding:8px 10px;font-size:14px}
+#suggest #skipInstall{background:transparent;font-size:22px;padding:4px;min-width:32px}
+@media(min-width:940px){#suggest{display:none}}
+</style><main id="editor">
+<header><strong><i></i>Akış</strong><small class="version">TELEPROMPTER</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="scan" aria-label="QR okut" title="QR okut"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M6 12h12"/><path d="M7 7h3v2H7zM14 7h3v2h-3zM7 15h3v2H7zM14 15v2h3"/></svg><span>QR okut</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header><div id="suggest" hidden><span>Akış’ı ana ekrana ekle<small>Tek dokunuşla aç, çevrimdışı da oku.</small></span><button class="go" id="addApp">Ekle</button><button id="skipInstall" aria-label="Öneriyi kapat">×</button></div>
 <dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><b id="pinOut" hidden></b><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="closeSheet">Kapat</button><div id="methods" hidden><small>Bu telefonu kumanda olarak kullan</small><button id="enterCode">Kod gir</button><button id="scanAlso">QR okut</button></div></dialog>
 <article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
 <textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
@@ -612,15 +619,35 @@ $('pinForm').onsubmit=e=>{
 
 let remoteID=location.hash.slice(1).match(/^control=([\w-]+)\.([a-f0-9]{32})$/)
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+const nativeApp=navigator.userAgent.includes('AkisAndroid/')
+const installedView=()=>nativeApp||navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches
+const suggest=$('suggest')
+function hideOffer(installed=false){
+ suggest.hidden=true
+ if(installed)$('install').hidden=true
+ try{localStorage.akisInstall=installed?'installed':'dismissed'}catch{}
+}
+function offer(){
+ let choice
+ try{choice=localStorage.akisInstall}catch{}
+ if(installedView()){hideOffer(true);return}
+ const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>0
+ suggest.hidden=!!choice||!mobile||!!remoteID
+}
+offer()
+$('skipInstall').onclick=()=>hideOffer()
+$('addApp').onclick=()=>$('install').click()
+window.addEventListener('appinstalled',()=>hideOffer(true))
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
+
 function modal(title,text){$('methods').hidden=!(title==='Kumanda bağla'||title==='Kumanda bağlantısı kesildi')||!!link;$('pinOut').hidden=true;
  $('heading').textContent=title;$('info').textContent=text;$('qr').replaceChildren()
  $('copyLink').hidden=$('disconnect').hidden=true
  if(!sheet.open)sheet.showModal()
 }
 $('install').onclick=async()=>{
- if(installEvent){const event=installEvent;installEvent=null;await event.prompt();return}
- modal('Ana ekrana ekle','iPhone ve iPad’de Safari’de Paylaş → Ana Ekrana Ekle seçeneğini kullan.\n\nAndroid’de Chrome menüsünden Ana ekrana ekle veya Uygulamayı yükle seçeneğine dokun.')
+ if(installEvent){const event=installEvent;installEvent=null;await event.prompt();const result=await event.userChoice;hideOffer(result.outcome==='accepted');return}
+ hideOffer();modal('Ana ekrana ekle','iPhone ve iPad’de Safari’de Paylaş → Ana Ekrana Ekle seçeneğini kullan.\n\nAndroid’de Chrome menüsünden Ana ekrana ekle veya Uygulamayı yükle seçeneğine dokun.')
 }
 $('closeSheet').onclick=()=>sheet.close()
 function cleanup(){clearRequest();clearTimeout(pairTimer);sessionCode='';$('remainingRemote').textContent='';$('progressRemote').style.transform='scaleX(0)';
