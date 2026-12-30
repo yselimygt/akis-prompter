@@ -327,6 +327,19 @@ dialog .go{font-size:15px;padding:12px}
 <dialog id="writing"><div><b>Konuşma metni</b><button id="doneWriting">Bitti ✓</button></div></dialog>
 <style>
 
+
+@media(prefers-reduced-motion:no-preference){
+ #more summary:after{transition:transform .2s ease}
+ @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+  aside details{interpolate-size:allow-keywords}
+  aside details[open]>:not(summary){animation:none}
+  aside details::details-content{
+   height:0;overflow:clip;opacity:0;
+   transition:height .26s cubic-bezier(.3,0,.2,1),opacity .18s ease,content-visibility .26s allow-discrete;
+  }
+  aside details[open]::details-content{height:auto;opacity:1}
+ }
+}
 #quickSettings #controls{border:0;background:transparent}
 #quickSettings summary{gap:8px;min-height:54px}
 #quickValues{margin-left:auto;color:var(--lime);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
