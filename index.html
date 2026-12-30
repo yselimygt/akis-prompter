@@ -27,7 +27,22 @@ textarea{font-size:21px;line-height:1.55;color:#fafafa}textarea::placeholder{col
 #now{color:var(--lime);font-size:15px;font-weight:600;min-width:48px;text-align:center}
 #rate{min-width:62px}#speed{width:40px}#reader.wide #seek{flex:0 1 32%}
 @media(max-width:390px){nav{gap:3px;padding-inline:0}nav button{padding:8px}#play{min-width:80px;padding:10px 6px;font-size:14px}#now{font-size:13px;min-width:40px}main{gap:12px}}
-</style><main id="editor">
+</style><style>
+#reader:not(.wide) .typeControl{display:none}
+#reader.wide #dock{container-type:inline-size;gap:8px}
+#reader.wide nav{flex:none;gap:5px}
+#reader.wide nav button{min-width:41px;padding-inline:9px}
+#reader.wide nav #play{min-width:94px}
+#typeNow{color:#fff;font-weight:600;min-width:35px;text-align:center}
+#smaller{margin-left:7px}
+@container (max-width:680px){
+#reader.wide #seek{position:absolute;bottom:100%;width:94%;left:3%}
+#reader.wide nav{width:100%;justify-content:center;gap:3px}
+#reader.wide nav button{padding-inline:6px}
+#reader.wide nav #play{min-width:82px;font-size:14px}
+}
+</style>
+<main id="editor">
 <header><strong><i></i>Akış</strong><small>TELEPROMPTER</small></header>
 
 <article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
@@ -41,13 +56,13 @@ textarea{font-size:21px;line-height:1.55;color:#fafafa}textarea::placeholder{col
 <section id="reader" hidden>
 <div id="screen"><div id="guide"></div><div id="script"></div><div id="count" hidden></div></div>
 <button id="rotate">↻ Yatay</button><div id="dock"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Metin konumu">
-<nav><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="play" class="go">Başlat</button><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button></nav></div>
+<nav><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="play" class="go">Başlat</button><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button><button class="typeControl" id="smaller" aria-label="Yazıyı küçült">A−</button><small class="typeControl" id="typeNow"></small><button class="typeControl" id="larger" aria-label="Yazıyı büyüt">A+</button></nav></div>
 </section>
 <script>
 const $=id=>document.getElementById(id), d=$('draft'),s=$('speed'),z=$('size'),r=$('reader'),v=$('screen'),t=$('script'),p=$('play'),q=$('seek'),c=$('count')
 const on=id=>$(id).getAttribute('aria-pressed')==='true',set=(id,b)=>$(id).setAttribute('aria-pressed',b)
 try{let a=JSON.parse(localStorage.akis1);d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}catch{}
-function update(){
+function update(){$('typeNow').textContent=z.value+' px';
 let n=d.value.trim().split(/\s+/).filter(Boolean).length
 $('stats').textContent=n+' kelime';$('openReader').disabled=!n;$('sample').hidden=!!n
 const factor=Number((s.value/35).toFixed(2)).toLocaleString('tr-TR')+'×'
@@ -88,6 +103,35 @@ p.onclick=toggle
 $('reset').onclick=()=>{pos=0;stop();paint()}
 $('back').onclick=()=>{stop();lock?.release();if(document.fullscreenElement)document.exitFullscreen();r.hidden=true;$('editor').hidden=false}
 q.oninput=()=>{pos=q.value*end/1000;stop();paint()}
+function sizeStep(delta){
+const range=document.createRange(),node=t.firstChild
+const line=+z.value*1.45
+const atEnd=pos>=end
+const turned=r.classList.contains('turned')
+function center(i,box){
+ range.setStart(node,i);range.setEnd(node,i+1)
+ const rect=range.getBoundingClientRect()
+ return turned?box.right-rect.right+rect.width/2:rect.top-box.top+rect.height/2
+}
+const box=t.getBoundingClientRect()
+function lower(y){
+ let a=0,b=node.length
+ while(a<b){let i=(a+b)>>1;if(center(i,box)<y)a=i+1;else b=i}
+ return a
+}
+const row=Math.round(pos/line)
+const first=lower(row*line),lastChar=lower((row+1)*line)
+const anchor=Math.min(node.length-1,Math.floor((first+lastChar)/2))
+const offset=(pos+line/2-center(anchor,box))/line
+z.value=+z.value+delta
+t.style.fontSize=$('guide').style.fontSize=z.value+'px'
+end=t.offsetHeight
+pos=atEnd?end:pos===0?0:center(anchor,t.getBoundingClientRect())+(offset-.5)*z.value*1.45
+paint();update();syncDock(true)
+}
+$('smaller').onclick=()=>sizeStep(-2)
+$('larger').onclick=()=>sizeStep(2)
+
 function change(x){s.value=+s.value+x;update()}
 $('slower').onclick=()=>change(-7);$('faster').onclick=()=>change(7)
 const rotate=$('rotate')
