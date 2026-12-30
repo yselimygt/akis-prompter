@@ -208,6 +208,60 @@ article .row{min-height:72px}article b{font-size:20px}#draft{font-size:22px;line
 }
 </style>
 
+<style>
+#remote{max-width:540px;gap:clamp(8px,1.8svh,18px);padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));min-height:100svh;justify-content:center}
+#remote header{min-height:38px}#remote header small{color:#b7bfc6;letter-spacing:1.8px}
+#remote #status{font-size:14px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.4}
+#status:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%;flex:none}
+#meter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:0 5px;font-variant-numeric:tabular-nums}
+#meter #remainingRemote{font-size:18px;font-weight:650}
+#track{width:100%;height:5px;background:#30363a;border-radius:10px;overflow:hidden}
+#progressRemote{width:100%;height:100%;background:var(--lime);transform-origin:left;transform:scaleX(0)}
+#panel{padding:0;margin:0;border:none;min-width:0;gap:clamp(8px,1.45svh,16px);width:100%;grid-template-columns:minmax(0,1fr)}
+#panel .adjust{display:grid;grid-template-columns:27% 1fr 27%;gap:4px;align-items:center;background:#191d20;border:1px solid #30353a;padding:6px;border-radius:22px}
+#panel .adjust button{font-size:32px;min-width:0;height:clamp(60px,9.5svh,92px);padding:0;border-radius:16px;background:#30363b;color:#d1f8aa;display:grid;place-items:center}
+#panel .adjust button svg{width:32px;height:32px}
+#panel .adjust span{display:grid;gap:2px;place-items:center}
+#panel .adjust small{font-size:14px;font-weight:500;color:#b6bec5}
+#panel .adjust b{font-size:clamp(20px,6vw,26px);line-height:1.25;font-weight:650;font-variant-numeric:tabular-nums}
+#panel .jumps{display:grid;grid-template-columns:1.12fr 1fr;gap:10px}
+#panel .jumps button,#remotePlay{display:flex;justify-content:center;align-items:center;gap:10px;min-width:0}
+#panel .jumps button{background:#252a2f;padding:0 4px;font-size:16px;min-height:clamp(56px,8svh,78px);border-radius:17px}
+#panel .jumps svg{color:#c0c9d0}
+#panel #remotePlay{font-size:clamp(24px,6.5vw,32px)!important;min-height:clamp(78px,12svh,118px)!important;letter-spacing:-.6px}
+#remotePlay:before{content:"";width:22px;height:24px;background:currentColor;clip-path:polygon(7% 0,100% 50%,7% 100%)}
+#remotePlay.running:before{clip-path:polygon(0 0,36% 0,36% 100%,0 100%,0 0,64% 0,100% 0,100% 100%,64% 100%,64% 0)}
+#remotePlay.running{background:#ffe1a5}
+#remote footer{padding:0 4px;border:0;gap:6px}#remote footer a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px}#remote .signature{margin:0}
+#remote button:active:not(:disabled){background:#3e5343;color:white;opacity:1}
+#remote #remotePlay:active{background:#dcffb9;color:#182116}
+@media(max-width:355px){#remote{padding-inline:10px}#panel .jumps button{font-size:14px;gap:6px}#panel .adjust small{font-size:13px}}
+@media(orientation:landscape) and (max-height:560px) and (min-width:520px){
+#remote{max-width:920px;padding:6px max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));gap:6px}
+#remote header{display:none}#meter{gap:5px}#remote #remainingRemote{font-size:15px}
+#panel{grid-template-columns:1.32fr 1fr;grid-template-rows:repeat(3,1fr);gap:6px 12px}
+#panel .adjust{grid-column:1;padding:4px;border-radius:15px}#panel .adjust button{min-height:44px;height:clamp(46px,18svh,76px);border-radius:12px}
+#panel .adjust b{font-size:19px}#panel .adjust small{font-size:12px}
+#panel .jumps{grid-column:2;grid-row:1;gap:4px}#panel .jumps button{font-size:14px;gap:3px;min-height:44px}
+#panel #remotePlay{grid-row:2/4;grid-column:2}
+#remote footer a{min-height:31px}
+}
+@media(prefers-reduced-motion:no-preference){
+@keyframes enterSoft{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes dimSoft{from{opacity:0}to{opacity:1}}
+@keyframes valueSoft{0%{color:var(--lime);transform:scale(1.04)}100%{color:inherit;transform:scale(1)}}
+main:not([hidden]),dialog[open],details[open]>:not(summary),#note:not(:empty),#qr img{animation:enterSoft .2s ease-out}
+#dock:not([hidden]),dialog[open]::backdrop,#reader:not([hidden]),#count:not([hidden]){animation:dimSoft .16s ease-out}
+button,summary{transition:transform .13s ease-out,background-color .18s,color .18s,border-color .16s}
+button:active:not(:disabled){transform:scale(.96)}
+#remotePlay:before{transition:clip-path .17s ease}
+#progressRemote{transition:transform .45s linear}
+summary:after{transition:transform .18s ease}
+article,#panel{transition:border-color .18s,opacity .2s}
+.adjust b.changed{animation:valueSoft .22s ease-out}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
 <main id="editor">
 <header><strong><i></i>Akış</strong><small class="version">TELEPROMPTER · V3</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="scan" aria-label="QR okut" title="QR okut"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M6 12h12"/><path d="M7 7h3v2H7zM14 7h3v2h-3zM7 15h3v2H7zM14 15v2h3"/></svg><span>QR okut</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header>
 <dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="scanAlso" hidden>QR okut</button><button id="closeSheet">Kapat</button></dialog>
@@ -227,14 +281,13 @@ article .row{min-height:72px}article b{font-size:20px}#draft{font-size:22px;line
 </details></aside><div id="action"><button class="go" id="openReader"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M6 3L21 12 6 21Z"/></svg>Okuma ekranına geç</button><small class="signature">powered by <b>yselimygt</b></small></div>
 </main>
 <dialog id="scanner"><h2>QR okut</h2><video id="camera" muted playsinline autoplay hidden></video><small id="scanNote" role="status"></small><input type="file" id="qrFile" accept="image/*" hidden><button id="chooseQr">Görsel seç</button><button id="retryCamera">Kamerayı aç</button><button id="cancelScan">Kapat</button></dialog><main id="remote" hidden><header><strong><i></i>Akış</strong><small>KUMANDA / V3</small></header>
-<p id="status" role="status">Bağlanıyor…</p>
+<div id="meter"><p id="status" role="status">Bağlanıyor…</p><span id="remainingRemote"></span><div id="track"><div id="progressRemote"></div></div></div>
 <fieldset id="panel" disabled>
-<button class="go" data-cmd="play" id="remotePlay">Başlat</button>
-<div class="row"><button data-cmd="rewind">↶ 5 sn geri</button><button data-cmd="reset">Başa sar</button></div>
-<div class="row"><button data-cmd="slower">−</button><b id="remoteRate">Hız</b><button data-cmd="faster">+</button></div>
-<div class="row"><button data-cmd="smaller">A−</button><b id="remoteSize">Yazı</b><button data-cmd="larger">A+</button></div>
-<div class="row"><button data-cmd="tighter">−</button><b id="remoteGap">Satır aralığı</b><button data-cmd="looser">+</button></div>
-</fieldset><button id="retry">Yeniden bağlan</button><a href="./">Prompter’a dön</a><small class="signature">powered by <b>yselimygt</b></small></main>
+<div class="adjust"><button data-cmd="slower" aria-label="Hız azalt"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><span><small>Hız</small><b id="remoteRate">—</b></span><button data-cmd="faster" aria-label="Hız artır"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div class="adjust"><button data-cmd="smaller" aria-label="Yazı boyutu azalt"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><span><small>Yazı boyutu</small><b id="remoteSize">—</b></span><button data-cmd="larger" aria-label="Yazı boyutu artır"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div class="adjust"><button data-cmd="tighter" aria-label="Satır aralığı azalt"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><span><small>Satır aralığı</small><b id="remoteGap">—</b></span><button data-cmd="looser" aria-label="Satır aralığı artır"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div class="jumps"><button data-cmd="rewind"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3m0 5h5M3 8a9 9 0 1 1 0 8"/></svg>5 sn geri</button><button data-cmd="reset"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>Başa sar</button></div>
+<button class="go" data-cmd="play" id="remotePlay">Başlat</button></fieldset><button id="retry">Yeniden bağlan</button><footer><a href="./">← Prompter’a dön</a><small class="signature">powered by <b>yselimygt</b></small></footer></main>
 <section id="reader" hidden>
 <div id="screen"><div id="guide"></div><div id="script"></div><div id="count" hidden></div></div>
 <span id="remaining"></span><span role="status" id="note"></span><button id="rotate">↻ Yatay</button><div id="dock"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Metin konumu">
@@ -506,7 +559,7 @@ $('install').onclick=async()=>{
  modal('Ana ekrana ekle','iPhone ve iPad’de Safari’de Paylaş → Ana Ekrana Ekle seçeneğini kullan.\n\nAndroid’de Chrome menüsünden Ana ekrana ekle veya Uygulamayı yükle seçeneğine dokun.')
 }
 $('closeSheet').onclick=()=>sheet.close()
-function cleanup(){
+function cleanup(){$('remainingRemote').textContent='';$('progressRemote').style.transform='scaleX(0)';
  clearTimeout(timeoutId);clearInterval(watch)
  let old=peer;peer=null;link=null;url='';secret='';old?.destroy()
  $('pairText').textContent='Telefon bağla';pair.classList.remove('active');panel.disabled=true
@@ -525,15 +578,22 @@ function showPair(){
 }
 $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('info').textContent='Kumanda bağlantısı kopyalandı.'}catch{prompt('Bağlantıyı kopyala',url)}}
 function sendState(){
- if(link?.open)link.send({ready:!r.hidden,play:p.textContent,rate:$('rate').textContent,size:z.value,gap:$('gapNow').textContent,time:$('remaining').textContent,voice:on('voice')})
+ if(link?.open)link.send({ready:!r.hidden,progress:pos/end,play:p.textContent,rate:$('rate').textContent,size:z.value,gap:$('gapNow').textContent,time:$('remaining').textContent,voice:on('voice')})
 }
 function receive(state){
  if(!state||typeof state.ready!=='boolean')return
  clearTimeout(timeoutId)
  panel.disabled=!state.ready
- statusEl.textContent=state.ready?'Bağlı · '+state.time:'Bağlı · İlk telefonda okuma ekranına geç.'
- $('remotePlay').textContent=state.play;$('remoteRate').textContent=state.voice?'Ses takibi':'Hız '+state.rate
- $('remoteSize').textContent='Yazı '+state.size+' px';$('remoteGap').textContent='Satır '+state.gap
+ const statusText=state.ready?'Bağlı':'Bağlı · İlk telefonda okuma ekranına geç.'
+ if(statusEl.textContent!==statusText)statusEl.textContent=statusText
+ $('remainingRemote').textContent=state.ready?state.time:''
+ $('progressRemote').style.transform='scaleX('+(state.ready?Math.min(1,Math.max(0,Number(state.progress)||0)):0)+')'
+ $('remotePlay').textContent=state.play
+ $('remotePlay').classList.toggle('running',state.play==='Duraklat')
+ for(const [id,val] of [['remoteRate',state.voice?'Ses':state.rate],['remoteSize',state.size+' px'],['remoteGap',state.gap]]){
+ const el=$(id)
+ if(el.textContent!==val){el.textContent=val;el.classList.remove('changed');void el.offsetWidth;el.classList.add('changed')}
+ }
  for(const b of panel.querySelectorAll('[data-cmd=slower],[data-cmd=faster]'))b.disabled=state.voice
 }
 function connect(){
