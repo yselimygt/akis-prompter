@@ -93,25 +93,86 @@ dialog button{margin:4px;font-size:14px}
 #remotePlay{font-size:24px!important;min-height:86px!important}
 #panel .row:nth-child(2) button{flex:1}
 </style>
-<main id="editor">
-<header><strong><i></i>Akış</strong><small>TELEPROMPTER  /  V3</small></header>
-
-<div class="row" id="tools"><button id="pair">Telefon bağla</button><button id="install">Ana ekrana ekle</button></div>
+<style>
+body{background:#0e1012;--lime:#bded84;--line:#303438;--surface:#191c1f;--muted:#a4abb1;font-family:"Segoe UI",system-ui,sans-serif}
+#editor{max-width:700px;gap:14px;padding-inline:16px;min-height:100svh}
+header{min-height:46px;gap:6px}header strong{display:flex;align-items:center;font-size:28px;letter-spacing:-1.4px}header small{font-size:11px;letter-spacing:1px}
+main button,summary{transition:border-color .15s;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+main button{border-radius:12px}
+#tools{gap:7px}#tools button{display:flex;gap:7px;align-items:center;justify-content:center;font-weight:550;white-space:nowrap;background:#1c2023;border:1px solid var(--line);padding:10px 13px}
+svg{vertical-align:middle;flex:none}#tools svg{color:var(--lime)}
+article,#controls,details{background:var(--surface);border:1px solid var(--line);border-radius:19px}
+article{min-height:215px;padding:0 17px 13px}
+article .row{border-bottom:1px solid var(--line);min-height:55px}
+article b{font-size:16px;letter-spacing:-.25px}#sample{font-size:14px;padding:0}
+#draft{font-size:18px;line-height:1.6;min-height:105px;margin:12px 0;padding:0;outline:none}
+#draft::placeholder{color:#92999f}
+article:focus-within{border-color:#85a966}
+footer{padding-top:10px;border-top:1px solid var(--line);font-size:12px}#saved{color:#b3c9a2}
+aside{display:flex;flex-direction:column;gap:13px}
+#controls{padding:13px 16px;display:grid;gap:12px}
+#controls label,#options label{font-size:15px;font-weight:550;gap:8px}
+#controls output,#options output{font-variant-numeric:tabular-nums;min-width:49px;font-size:14px}
+#presets{margin:8px 0 0;background:#101214;border-radius:13px;padding:4px;gap:3px}
+#presets button{min-height:38px;font-size:14px;font-weight:550;padding:6px;border-radius:10px;color:#bfc5ca;background:transparent}
+#presets button[aria-pressed=true]{background:#34412a;color:#cbf6a0}
+#controls>label{padding-top:10px;border-top:1px solid var(--line)}
+main input[type=range]{margin:0;cursor:pointer;appearance:none;background:transparent;height:34px}
+main input::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--lime) var(--pct),#444a50 var(--pct));border-radius:6px}
+main input::-webkit-slider-thumb{appearance:none;height:19px;width:19px;border-radius:50%;background:var(--lime);margin-top:-7px;box-shadow:0 1px 5px #0006}
+summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;font-weight:600;padding:15px 16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'';border-right:2px solid #b8bdc0;border-bottom:2px solid #b8bdc0;width:7px;height:7px;transform:rotate(45deg);margin:-4px 4px 0 auto}
+details[open] summary:after{transform:rotate(225deg);margin-top:5px}
+details[open] summary{border-bottom:1px solid var(--line)}
+#options,#look,.toggles{background:transparent;padding:12px 14px}
+#options{border-block:1px solid var(--line);border-radius:0}
+details .row{gap:6px}#look b{font-size:15px}
+.toggles button,#options button,#fade{flex:1;font-size:14px;padding:7px 4px}
+#fade{flex:none}
+details button[aria-pressed=true]{background:#34412a;color:#cbf6a0}
+details button[aria-pressed=true]:not([data-bg]):before{content:'✓ ';font-weight:700}
+#action{position:sticky;bottom:0;z-index:3;padding:5px 0 max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0e1012 25%)}
+#openReader{position:static;width:100%;border-radius:15px;display:flex;justify-content:center;align-items:center;gap:12px;font-weight:700;font-size:17px;min-height:56px}
+#openReader:disabled{background:#314029;color:#b8cdaa}
+#editor{padding-bottom:0}
+#remote{gap:18px}#status{margin:6px 0;font-size:16px;font-weight:600}
+#panel{gap:12px}#panel .row:nth-child(n+3){background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:7px}
+#panel .row:nth-child(n+3) button{color:var(--lime);font-size:21px}
+#panel b{font-size:15px;font-variant-numeric:tabular-nums}
+#remotePlay{border-radius:22px}#remote a{color:#bbc1c5}
+#dock{background:#0e1012f5}#reader nav button{border-radius:11px}
+@media(max-width:599px){#install span,header small.version{display:none}#tools #install{padding:10px;width:44px}#tools #pair{font-size:13px;padding:9px}#editor{gap:12px;padding-top:max(12px,env(safe-area-inset-top))}}
+@media(max-width:370px){#editor{padding-inline:10px}#controls{padding:10px 12px}header strong{font-size:24px}#options button,.toggles button,#colors button{font-size:12px}}
+@media(min-width:940px){
+#editor{max-width:1220px;display:grid;grid-template-columns:minmax(0,1fr) 392px;grid-template-rows:auto 1fr;align-items:start;gap:26px;padding:32px 40px}
+#editor header{grid-column:1/-1;padding-bottom:21px;border-bottom:1px solid var(--line)}
+header small.version{margin-right:auto;margin-left:12px;color:#a5aaad;letter-spacing:1.6px}
+article{position:sticky;top:22px;height:calc(100dvh - 164px);min-height:438px;padding:0 26px 20px}
+article .row{min-height:72px}article b{font-size:20px}#draft{font-size:22px;line-height:1.7;margin:20px 0}
+#controls{padding:20px;gap:20px}#controls>label{padding-top:18px}aside{gap:16px}
+#action{position:static;background:none}#editor header strong{font-size:32px}
+}
+@media(hover:hover){button:not(:disabled):hover,summary:hover{filter:brightness(1.15)}}
+</style>
+<style>@media(min-width:940px){#editor{grid-template-rows:auto auto 1fr;row-gap:18px}article{grid-row:2/4}#action{grid-column:2;position:sticky;bottom:0;align-self:start;background:#0e1012}}</style><main id="editor">
+<header><strong><i></i>Akış</strong><small class="version">TELEPROMPTER · V3</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header>
 <dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="closeSheet">Kapat</button></dialog>
 <article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
 <textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
 <footer><span id="stats"></span><span id="saved"></span></footer></article>
-<div><label>Okuma hızı<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
+<aside><div id="controls"><div><label>Okuma hızı<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
 <label>Yazı boyutu<input type="range" id="size" min="20" max="88" value="32"><output id="font"></output></label>
-<div id="look"><div class="row"><b>Okuma ekranı</b><button id="fade" aria-pressed="true">Satırları soldur</button></div>
+</div><details id="more"><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Okuma ayarları</summary><div id="look"><div class="row"><b>Okuma ekranı</b><button id="fade" aria-pressed="true">Satırları soldur</button></div>
 <div class="row" id="colors"><button data-bg="#000000">Siyah</button><button data-bg="#0c1b34">Lacivert</button><button data-bg="#292c31">Koyu gri</button></div></div>
 <div id="options">
 <label>Metin genişliği<input type="range" id="widthCtl" min="45" max="100" value="88"><output id="widthNow"></output></label>
 <div class="row"><button id="voice" aria-pressed="false">Sesle takip</button><button id="natural" aria-pressed="true">Doğal akış</button></div>
 <small id="hint"></small>
 <small>5 saniye geri sarmak için okuma ekranına çift dokun.</small>
-</div><div class="row"><button id="mirror" aria-pressed="false">↔ Ayna</button><button id="delay" aria-pressed="true">3 sn geri sayım</button></div>
-<button class="go" id="openReader">Okuma ekranına geç →</button>
+</div><div class="row toggles"><button id="mirror" aria-pressed="false">↔ Ayna</button><button id="delay" aria-pressed="true">3 sn geri sayım</button></div>
+</details></aside><div id="action"><button class="go" id="openReader"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M6 3L21 12 6 21Z"/></svg>Okuma ekranına geç</button></div>
 </main>
 <main id="remote" hidden><header><strong><i></i>Akış</strong><small>KUMANDA / V3</small></header>
 <p id="status" role="status">Bağlanıyor…</p>
@@ -249,6 +310,8 @@ let paper='#000000'
 for(let btn of document.querySelectorAll('[data-bg]')){btn.style.background=btn.dataset.bg;btn.onclick=()=>{paper=btn.dataset.bg;update()}}
 let spacing=145;try{let a=JSON.parse(localStorage.akis3);paper=a.paper||paper;set('fade',a.fade!==false);widthCtl.value=a.width||88;set("natural",a.natural!==false);if(a.spacing>=110&&a.spacing<=220)spacing=a.spacing;d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}catch{}
 function update(){
+for(const slider of [s,z,widthCtl])slider.style.setProperty('--pct',100*(slider.value-slider.min)/(slider.max-slider.min)+'%')
+
 r.style.setProperty('--paper',paper);r.classList.toggle('fading',on('fade'))
 r.style.setProperty('--half',Math.min(64,z.value*spacing/200)+'px')
 for(let btn of document.querySelectorAll('[data-bg]'))btn.setAttribute('aria-pressed',btn.dataset.bg===paper)
@@ -394,7 +457,7 @@ $('closeSheet').onclick=()=>sheet.close()
 function cleanup(){
  clearTimeout(timeoutId);clearInterval(watch)
  let old=peer;peer=null;link=null;url='';secret='';old?.destroy()
- pair.textContent='Telefon bağla';pair.classList.remove('active');panel.disabled=true
+ $('pairText').textContent='Telefon bağla';pair.classList.remove('active');panel.disabled=true
 }
 $('disconnect').onclick=()=>{cleanup();sheet.close()}
 function fail(){
@@ -441,7 +504,7 @@ function connect(){
  clearTimeout(timeoutId)
  secret=crypto.randomUUID().replaceAll('-','')
  url=location.origin+location.pathname+'#control='+id+'.'+secret
- pair.textContent='QR kodu göster'
+ $('pairText').textContent='QR kodu göster'
  if(sheet.open&&$('heading').textContent==='Kumanda bağla')showPair()
  }
  })
@@ -454,7 +517,7 @@ function connect(){
  if(owner!==peer)return
  if(ch!==link){
  if(link||!secret||msg?.auth!==secret)return ch.close()
- clearTimeout(expiry);link=ch;pair.textContent='● Kumanda bağlı';pair.classList.add('active')
+ clearTimeout(expiry);link=ch;$('pairText').textContent='● Kumanda bağlı';pair.classList.add('active')
  if(sheet.open&&$('heading').textContent==='Kumanda bağla')showPair()
  sendState();watch=setInterval(sendState,650);return
  }
@@ -472,6 +535,7 @@ for(const b of panel.querySelectorAll('button'))b.onclick=()=>{if(link?.open)lin
 if(remoteID){$('editor').hidden=true;$('remote').hidden=false;connect()}
 
 </script></html>
+
 
 
 
