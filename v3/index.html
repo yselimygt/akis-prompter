@@ -156,9 +156,61 @@ article .row{min-height:72px}article b{font-size:20px}#draft{font-size:22px;line
 }
 @media(hover:hover){button:not(:disabled):hover,summary:hover{filter:brightness(1.15)}}
 </style>
-<style>@media(min-width:940px){#editor{grid-template-rows:auto auto 1fr;row-gap:18px}article{grid-row:2/4}#action{grid-column:2;position:sticky;bottom:0;align-self:start;background:#0e1012}}</style><main id="editor">
-<header><strong><i></i>Akış</strong><small class="version">TELEPROMPTER · V3</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header>
-<dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="closeSheet">Kapat</button></dialog>
+<style>@media(min-width:940px){#editor{grid-template-rows:auto auto 1fr;row-gap:18px}article{grid-row:2/4}#action{grid-column:2;position:sticky;bottom:0;align-self:start;background:#0e1012}}</style><style>
+.signature{display:block;text-align:center;margin-top:7px;font:11px system-ui;color:#989fa5;letter-spacing:.3px}
+.signature b{font-weight:600;color:#bec6cb}
+#tools #scan{min-width:44px;padding:10px}
+@media(max-width:620px){#scan span{display:none}#tools{gap:5px}#tools #pair{padding:8px}}
+@media(min-width:390px) and (max-width:620px){#tools #scan span{display:inline;font-size:12px}#tools #scan{padding:6px;gap:4px}#tools #pair{padding:6px;font-size:12px}}@media(max-width:380px){#tools #pair svg{display:none}#tools #pair{font-size:12px;padding:6px}#pairText{white-space:normal}}
+#camera{width:min(300px,76vw);aspect-ratio:1;object-fit:cover;border-radius:18px;background:#111}
+#scanner small{display:block;margin:12px 0;line-height:1.5}
+#scanner{max-height:92dvh}
+#scanNote{min-height:2.8em}
+#reader.wide #dock{display:block;padding:0 6px max(6px,var(--bottom));background:#101317fa;border-radius:18px 18px 0 0}
+#reader.wide #seek{display:block;position:static;width:calc(100% - 20px);height:24px;margin:auto;cursor:pointer}
+#reader.wide #dock nav{gap:8px;display:flex;padding:0;justify-content:center;flex-wrap:nowrap}
+#reader.wide #dock nav:before{display:none}
+#reader.wide #dock nav button{height:48px;min-width:44px;font-size:19px;font-weight:600;padding:0 8px;border-radius:13px;display:grid;place-items:center;background:#292e34}
+#reader.wide #dock #play{background:var(--lime);font-size:15px;min-width:96px;flex:1;max-width:146px}
+#reader.wide #dock #back{font-size:13px}
+#reader.wide #dock button:active{background:#435734;color:#dbffb1}
+#reader.wide .cluster{border-radius:15px;background:#1b2025;padding:2px;gap:0;flex:1;justify-content:space-between;max-width:196px;margin:0}
+#reader.wide nav .cluster small,#reader.wide nav .spacing span{font:600 15px/1.15 system-ui;color:var(--lime);width:auto;min-width:51px;text-align:center;font-variant-numeric:tabular-nums}
+#reader.wide .spacing b{color:var(--lime)}
+#reader.wide #now:before,#reader.wide #typeNow:before,#reader.wide .spacing em{display:block;color:#c2c9cf;font:500 11px/1.5 system-ui}
+#reader.wide #now:before{content:"Hız"}
+#reader.wide #typeNow:before{content:"Yazı"}
+#reader.wide #smaller{margin:0}
+#reader.wide #dock #smaller,#reader.wide #dock #larger{font-size:16px}
+#reader.wide #dock #reset{font-size:25px}
+#reader:not(.wide) #jump{display:none}
+#reader.wide #dock #jump{font-size:15px}
+#reader.wide #dock #jump svg{width:25px;height:25px}
+#reader.wide #dock .transport{display:flex;align-items:center;gap:6px}
+.transport{display:contents}
+@container(max-width:755px){
+#reader.wide #dock nav{gap:4px}
+#reader.wide #dock nav button{padding-inline:4px}
+#reader.wide #dock #play{min-width:83px}
+#reader.wide #dock #back{font-size:12px}
+}
+@container(max-width:690px){
+#reader.wide #dock nav{flex-wrap:wrap}
+#reader.wide #dock .transport{width:100%;justify-content:center}
+#reader.wide #dock nav button{height:44px}
+#reader.wide .cluster{max-width:210px}
+#reader.wide #dock #play{max-width:200px}
+}
+@container(max-width:440px){
+#reader.wide #dock nav .cluster{max-width:none}
+#reader.wide #dock nav .cluster button{min-width:35px}
+#reader.wide nav .cluster small,#reader.wide nav .spacing span{min-width:42px;font-size:13px}
+}
+</style>
+
+<main id="editor">
+<header><strong><i></i>Akış</strong><small class="version">TELEPROMPTER · V3</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="scan" aria-label="QR okut" title="QR okut"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M6 12h12"/><path d="M7 7h3v2H7zM14 7h3v2h-3zM7 15h3v2H7zM14 15v2h3"/></svg><span>QR okut</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header>
+<dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="scanAlso" hidden>QR okut</button><button id="closeSheet">Kapat</button></dialog>
 <article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
 <textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
 <footer><span id="stats"></span><span id="saved"></span></footer></article>
@@ -172,9 +224,9 @@ article .row{min-height:72px}article b{font-size:20px}#draft{font-size:22px;line
 <small id="hint"></small>
 <small>5 saniye geri sarmak için okuma ekranına çift dokun.</small>
 </div><div class="row toggles"><button id="mirror" aria-pressed="false">↔ Ayna</button><button id="delay" aria-pressed="true">3 sn geri sayım</button></div>
-</details></aside><div id="action"><button class="go" id="openReader"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M6 3L21 12 6 21Z"/></svg>Okuma ekranına geç</button></div>
+</details></aside><div id="action"><button class="go" id="openReader"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M6 3L21 12 6 21Z"/></svg>Okuma ekranına geç</button><small class="signature">powered by <b>yselimygt</b></small></div>
 </main>
-<main id="remote" hidden><header><strong><i></i>Akış</strong><small>KUMANDA / V3</small></header>
+<dialog id="scanner"><h2>QR okut</h2><video id="camera" muted playsinline autoplay hidden></video><small id="scanNote" role="status"></small><input type="file" id="qrFile" accept="image/*" hidden><button id="chooseQr">Görsel seç</button><button id="retryCamera">Kamerayı aç</button><button id="cancelScan">Kapat</button></dialog><main id="remote" hidden><header><strong><i></i>Akış</strong><small>KUMANDA / V3</small></header>
 <p id="status" role="status">Bağlanıyor…</p>
 <fieldset id="panel" disabled>
 <button class="go" data-cmd="play" id="remotePlay">Başlat</button>
@@ -182,13 +234,13 @@ article .row{min-height:72px}article b{font-size:20px}#draft{font-size:22px;line
 <div class="row"><button data-cmd="slower">−</button><b id="remoteRate">Hız</b><button data-cmd="faster">+</button></div>
 <div class="row"><button data-cmd="smaller">A−</button><b id="remoteSize">Yazı</b><button data-cmd="larger">A+</button></div>
 <div class="row"><button data-cmd="tighter">−</button><b id="remoteGap">Satır aralığı</b><button data-cmd="looser">+</button></div>
-</fieldset><button id="retry">Yeniden bağlan</button><a href="./">Prompter’a dön</a></main>
+</fieldset><button id="retry">Yeniden bağlan</button><a href="./">Prompter’a dön</a><small class="signature">powered by <b>yselimygt</b></small></main>
 <section id="reader" hidden>
 <div id="screen"><div id="guide"></div><div id="script"></div><div id="count" hidden></div></div>
 <span id="remaining"></span><span role="status" id="note"></span><button id="rotate">↻ Yatay</button><div id="dock"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Metin konumu">
-<nav><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="play" class="go">Başlat</button><span class="cluster"><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button></span><span class="cluster typeControl"><button class="typeControl" id="smaller" aria-label="Yazıyı küçült">A−</button><small class="typeControl" id="typeNow"></small><button class="typeControl" id="larger" aria-label="Yazıyı büyüt">A+</button></span><span class="cluster typeControl spacing"><button id="tighter" aria-label="Satır aralığını azalt">−</button><span>Satır aralığı<b id="gapNow"></b></span><button id="looser" aria-label="Satır aralığını artır">+</button></span></nav></div>
+<nav><div class="transport"><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="jump" aria-label="5 saniye geri sar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a9 9 0 1 1 0 8M4 3v5h5"/><path d="M14 8h-4v4h2a2 2 0 1 1-2 3"/></svg></button><button id="play" class="go">Başlat</button></div><span class="cluster"><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button></span><span class="cluster typeControl"><button class="typeControl" id="smaller" aria-label="Yazıyı küçült">A−</button><small class="typeControl" id="typeNow"></small><button class="typeControl" id="larger" aria-label="Yazıyı büyüt">A+</button></span><span class="cluster typeControl spacing"><button id="tighter" aria-label="Satır aralığını azalt">−</button><span><em>Aralık</em><b id="gapNow"></b></span><button id="looser" aria-label="Satır aralığını artır">+</button></span></nav></div>
 </section>
-<script src="./peer.js"></script><script src="./qr.js"></script><script>
+<script src="./peer.js"></script><script src="./qr.js"></script><script src="./scan.js"></script><script>
 const $=id=>document.getElementById(id), d=$('draft'),s=$('speed'),z=$('size'),r=$('reader'),v=$('screen'),t=$('script'),p=$('play'),q=$('seek'),c=$('count')
 const on=id=>$(id).getAttribute('aria-pressed')==='true',set=(id,b)=>$(id).setAttribute('aria-pressed',b)
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
@@ -441,10 +493,10 @@ document.onvisibilitychange=()=>{if(!r.hidden){if(document.hidden)stop();else aw
 document.onkeydown=e=>{if(r.hidden)return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();change(e.key==='ArrowUp'?7:-7)}}
 const sheet=$('sheet'),pair=$('pair'),statusEl=$('status'),panel=$('panel')
 let installEvent,peer,link,url='',secret='',watch,timeoutId
-const remoteID=location.hash.slice(1).match(/^control=([\w-]+)\.([a-f0-9]{32})$/)
+let remoteID=location.hash.slice(1).match(/^control=([\w-]+)\.([a-f0-9]{32})$/)
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
-function modal(title,text){
+function modal(title,text){$('scanAlso').hidden=title!=='Kumanda bağla'||!!link;
  $('heading').textContent=title;$('info').textContent=text;$('qr').replaceChildren()
  $('copyLink').hidden=$('disconnect').hidden=true
  if(!sheet.open)sheet.showModal()
@@ -533,6 +585,72 @@ pair.onclick=()=>peer?showPair():connect()
 $('retry').onclick=connect
 for(const b of panel.querySelectorAll('button'))b.onclick=()=>{if(link?.open)link.send(b.dataset.cmd)}
 if(remoteID){$('editor').hidden=true;$('remote').hidden=false;connect()}
+
+const scanner=$('scanner'),camera=$('camera'),statusScan=$('scanNote')
+let stream,scanTimer,scanSession=0
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+function closeCamera(){
+ ++scanSession;clearTimeout(scanTimer)
+ stream?.getTracks().forEach(track=>track.stop())
+ stream=null;camera.srcObject=null;camera.hidden=true
+}
+function decode(source,w,h){
+ if(!w||!h)return false
+ const scale=Math.min(1,900/Math.max(w,h))
+ canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+ ctx.drawImage(source,0,0,canvas.width,canvas.height)
+ const code=jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'})
+ if(!code)return false
+ let dest
+ try{dest=new URL(code.data)}catch{return false}
+ const match=dest.hash.slice(1).match(/^control=([\w-]+)\.([a-f0-9]{32})$/)
+ if(dest.origin!==location.origin||dest.pathname!==location.pathname||!match||match[1]===peer?.id){
+ statusScan.textContent='Diğer telefonda Akış V3’ün oluşturduğu QR kodunu okut.'
+ return false
+ }
+ closeCamera();scanner.close();cleanup()
+ remoteID=match;$('editor').hidden=true;$('remote').hidden=false;window.scrollTo(0,0);connect()
+ return true
+}
+async function scanPhone(){
+ if(sheet.open)sheet.close()
+ closeCamera()
+ const session=scanSession
+ if(!scanner.open)scanner.showModal()
+ statusScan.textContent='Kamera açılıyor…'
+ try{
+ const live=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+ if(session!==scanSession||!scanner.open){live.getTracks().forEach(track=>track.stop());return}
+ stream=live;camera.hidden=false;camera.srcObject=stream;await camera.play()
+ statusScan.textContent='İlk telefondaki kumanda QR kodunu kameraya göster.'
+ function read(){
+ if(session!==scanSession||!scanner.open)return
+ if(camera.readyState>=2&&decode(camera,camera.videoWidth,camera.videoHeight))return
+ scanTimer=setTimeout(read,180)
+ }
+ read()
+ }catch{
+ if(session!==scanSession)return
+ closeCamera();statusScan.textContent='Kameraya erişilemedi. Kamera iznini kontrol et veya QR görselini seç.'
+ }
+}
+$('scan').onclick=$('scanAlso').onclick=scanPhone
+$('cancelScan').onclick=()=>{closeCamera();scanner.close()}
+scanner.onclose=closeCamera
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCamera();if(!document.hidden&&scanner.open&&!stream)statusScan.textContent='Kamerayı yeniden aç veya QR görselini seç.'})
+$('retryCamera').onclick=scanPhone
+$('chooseQr').onclick=()=>$('qrFile').click()
+$('qrFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value='';closeCamera()
+ const id=scanSession
+ try{
+ const img=await createImageBitmap(file)
+ if(id===scanSession&&scanner.open&&!decode(img,img.width,img.height))statusScan.textContent='Geçerli bir Akış V3 kumanda kodu bulunamadı.'
+ img.close()
+ }catch{statusScan.textContent='Görsel okunamadı. Başka bir görsel seç.'}
+}
+$('jump').onclick=()=>{rewind();syncDock(true)}
 
 </script></html>
 
