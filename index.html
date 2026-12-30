@@ -22,13 +22,18 @@ textarea{font-size:21px;line-height:1.55;color:#fafafa}textarea::placeholder{col
 #reader.wide nav button{min-height:40px;padding:8px 12px}
 @media(max-width:370px){nav{gap:4px;padding-inline:2px}nav button{padding:9px}#play{min-width:84px}}
 </style>
-<main id="editor">
+<style>
+#presets{display:flex;gap:8px;margin-top:6px}#presets button{flex:1;padding:8px;font-size:15px}
+#now{color:var(--lime);font-size:15px;font-weight:600;min-width:48px;text-align:center}
+#rate{min-width:62px}#speed{width:40px}#reader.wide #seek{flex:0 1 32%}
+@media(max-width:390px){nav{gap:3px;padding-inline:0}nav button{padding:8px}#play{min-width:80px;padding:10px 6px;font-size:14px}#now{font-size:13px;min-width:40px}main{gap:12px}}
+</style><main id="editor">
 <header><strong><i></i>Akış</strong><small>TELEPROMPTER</small></header>
 
 <article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
 <textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
 <footer><span id="stats"></span><span id="saved"></span></footer></article>
-<label>Hız<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label>
+<div><label>Okuma hızı<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
 <label>Yazı boyutu<input type="range" id="size" min="20" max="88" value="32"><output id="font"></output></label>
 <div class="row"><button id="mirror" aria-pressed="false">↔ Ayna</button><button id="delay" aria-pressed="true">3 sn geri sayım</button></div>
 <button class="go" id="openReader">Okuma ekranına geç →</button>
@@ -45,9 +50,14 @@ try{let a=JSON.parse(localStorage.akis1);d.value=a.text;s.value=a.speed;z.value=
 function update(){
 let n=d.value.trim().split(/\s+/).filter(Boolean).length
 $('stats').textContent=n+' kelime';$('openReader').disabled=!n;$('sample').hidden=!!n
-$('rate').textContent=s.value+' px/sn';$('now').textContent=s.value;$('font').textContent=z.value+' px'
+const factor=Number((s.value/35).toFixed(2)).toLocaleString('tr-TR')+'×'
+$('rate').textContent=factor;$('now').textContent=factor
+s.setAttribute('aria-valuetext',factor+' normal hız')
+for(const btn of document.querySelectorAll('[data-speed]'))btn.setAttribute('aria-pressed',btn.dataset.speed===s.value)
+$('font').textContent=z.value+' px'
 try{localStorage.akis1=JSON.stringify({text:d.value,speed:s.value,size:z.value,m:on('mirror'),g:on('delay')});$('saved').textContent=n?'✓ Kaydedildi':''}catch{$('saved').textContent='Kaydedilemedi'}
 }
+for(const btn of document.querySelectorAll('[data-speed]'))btn.onclick=()=>{s.value=btn.dataset.speed;update()}
 for(let e of [d,s,z])e.oninput=update
 for(let id of ['mirror','delay'])$(id).onclick=()=>{set(id,!on(id));update()}
 $('sample').onclick=()=>{d.value='Merhaba, bugün size küçük bir hikâye anlatacağım.\n\nİlk kez kameranın karşısına geçtiğimde söyleyeceğim her şeyi ezberlemiştim. Kayıt tuşuna bastım ve ilk cümleyi unuttum.\n\nSonra derin bir nefes aldım. Karşımda bir arkadaşım varmış gibi konuşmaya başladım. İşte o anda her şey kolaylaştı.';update()}
@@ -79,7 +89,7 @@ $('reset').onclick=()=>{pos=0;stop();paint()}
 $('back').onclick=()=>{stop();lock?.release();if(document.fullscreenElement)document.exitFullscreen();r.hidden=true;$('editor').hidden=false}
 q.oninput=()=>{pos=q.value*end/1000;stop();paint()}
 function change(x){s.value=+s.value+x;update()}
-$('slower').onclick=()=>change(-5);$('faster').onclick=()=>change(5)
+$('slower').onclick=()=>change(-7);$('faster').onclick=()=>change(7)
 const rotate=$('rotate')
 let manual=false
 function orient(){
@@ -101,8 +111,9 @@ v.onpointermove=e=>{if(!drag)return;let delta=drag.y-pointerAxis(e);if(Math.abs(
 v.onpointerup=()=>{if(drag&&!drag.moved){if(!dock.hidden)toggle();else v.onclick=()=>{v.onclick=null;syncDock(true)}}drag=null}
 v.onpointercancel=()=>drag=null
 document.onvisibilitychange=()=>{if(!r.hidden){if(document.hidden)stop();else awake()}}
-document.onkeydown=e=>{if(r.hidden)return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();change(e.key==='ArrowUp'?5:-5)}}
+document.onkeydown=e=>{if(r.hidden)return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();change(e.key==='ArrowUp'?7:-7)}}
 </script></html>
+
 
 
 
