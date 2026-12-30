@@ -324,11 +324,31 @@ dialog .go{font-size:15px;padding:12px}
 <main id="editor">
 <header><strong><svg aria-hidden="true" width="38" height="38" viewBox="10 10 88 80" style="margin-right:7px"><g fill="#c4f888"><path d="M32 48 46 21Q48 17 53 17H57Q62 17 64 21L78 48H64L55 30 46 48Z"/><path d="M21 70H35L30 80Q29 82 26 82H17Q14 82 16 79Z M75 70H89L94 79Q96 82 93 82H84Q81 82 80 80Z"/></g><path fill="#f4ffe7" d="M21 54H59V50Q59 47 62 48.5L81 58Q84 59.5 81 61L62 70.5Q59 72 59 69V65H16Q13 65 14.5 62L18 56Q19 54 21 54Z"/></svg>Akış</strong><small class="version">TELEPROMPTER</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="scan" aria-label="QR okut" title="QR okut"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M6 12h12"/><path d="M7 7h3v2H7zM14 7h3v2h-3zM7 15h3v2H7zM14 15v2h3"/></svg><span>QR okut</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header><div id="suggest" hidden><span>Akış’ı ana ekrana ekle<small>Tek dokunuşla aç, çevrimdışı da oku.</small></span><button class="go" id="addApp">Ekle</button><button id="skipInstall" aria-label="Öneriyi kapat">×</button></div>
 <dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><b id="pinOut" hidden></b><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="relayButton">Ağ ayarları</button><button id="closeSheet">Kapat</button><div id="methods" hidden><small>Bu telefonu kumanda olarak kullan</small><button id="enterCode">Kod gir</button><button id="scanAlso">QR okut</button></div></dialog>
-<article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
-<div id="docBar"><button id="chooseDoc">Dosya aç</button><button id="library">Kütüphane</button><button id="saveBook">Kaydet</button><button id="help" aria-label="Rehber">?</button></div><input id="fileDoc" type="file" accept=".pdf,.docx,.doc,.txt" hidden><span id="docTitle"></span><textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
+<dialog id="writing"><div><b>Konuşma metni</b><button id="doneWriting">Bitti ✓</button></div></dialog>
+<style>
+#expandText,#emptyTools button{min-height:44px;font-size:14px}
+#emptyTools:not([hidden]){display:flex;gap:15px;order:0}
+#emptyTools button{padding:0}
+#emptyTools #sample{color:#c3cace}
+#writing[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;background:#141719;color:white;border:0;border-radius:0;padding:max(10px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}
+#writing>div,#writing #draft{width:min(100%,850px);margin-inline:auto}
+#writing>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+#writing #draft{min-height:0;flex:1;font-size:clamp(19px,2vw,25px)}
+#doneWriting{background:var(--lime);color:#152010;min-height:44px;padding-inline:20px}
+html:has(#writing[open]){overflow:hidden}
+.fine>div{display:flex;align-items:center;gap:14px;margin-top:5px}
+#controls .fine input{min-width:0;flex:1;margin:0;width:0}
+.fine button{background:#2c3235;color:var(--lime);width:44px;height:44px;padding:0;font-size:24px;border-radius:13px}
+.fine button:disabled{opacity:.4}
+#controls>.fine{border-top:1px solid var(--line);padding-top:10px}
+#controls output{text-align:right}
+@media(max-width:370px){article .row{gap:2px}article b{font-size:14px}#expandText{padding:0}}
+</style><article><div class="row"><b>Konuşma metni</b><button id="expandText" aria-haspopup="dialog">⛶ Tam ekran</button></div>
+<div id="emptyTools"><button id="pasteText">Panodan yapıştır</button><button id="sample">Örnek dene</button></div>
+<small id="pasteHint" role="status"></small><div id="docBar"><button id="chooseDoc">Dosya aç</button><button id="library">Kütüphane</button><button id="saveBook">Kaydet</button><button id="help" aria-label="Rehber">?</button></div><input id="fileDoc" type="file" accept=".pdf,.docx,.doc,.txt" hidden><span id="docTitle"></span><textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
 <footer><span id="stats"></span><span id="saved"></span></footer></article>
-<aside><div id="controls"><div><label>Okuma hızı<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
-<label>Yazı boyutu<input type="range" id="size" min="20" max="88" value="32"><output id="font"></output></label>
+<aside><div id="controls"><div><div class="fine"><label for="speed">Okuma hızı<output id="rate"></output></label><div><button data-adjust="-1" aria-label="Okuma hızı azalt">−</button><input type="range" id="speed" min="5" max="150" value="35"><button data-adjust="1" aria-label="Okuma hızı artır">+</button></div></div><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
+<div class="fine"><label for="size">Yazı boyutu<output id="font"></output></label><div><button data-adjust="-1" aria-label="Yazı boyutu azalt">−</button><input type="range" id="size" min="20" max="88" value="32"><button data-adjust="1" aria-label="Yazı boyutu artır">+</button></div></div>
 </div><details id="more"><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Okuma ayarları</summary><div id="look"><div class="row"><b>Okuma ekranı</b><button id="fade" aria-pressed="true">Satırları soldur</button></div>
 <div class="row" id="colors"><button data-bg="#000000">Siyah</button><button data-bg="#0c1b34">Lacivert</button><button data-bg="#292c31">Koyu gri</button></div></div>
 <div id="options">
@@ -491,7 +511,7 @@ try{
  $('more').after(history)
  }
  if(a){paper=a.paper||paper;set('fade',a.fade!==false);widthCtl.value=a.width||88;set("natural",a.natural!==false);if(a.spacing>=110&&a.spacing<=220)spacing=a.spacing;d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}}catch{}
-function update(){if(window.libraryReady)draftChanged();
+function update(){window.syncFine?.();$('pasteHint').textContent='';if(window.libraryReady)draftChanged();
 for(const slider of [s,z,widthCtl])slider.style.setProperty('--pct',100*(slider.value-slider.min)/(slider.max-slider.min)+'%')
 
 r.style.setProperty('--paper',paper);r.classList.toggle('fading',on('fade'))
@@ -510,7 +530,7 @@ $('guide').style.height=spacing/100+'em'
 $('gapNow').textContent=(spacing/100).toFixed(2).replace('.',',')
 $('typeNow').textContent=z.value+' px';
 let n=d.value.trim().split(/\s+/).filter(Boolean).length
-$('stats').textContent=n+' kelime';$('openReader').disabled=!n;$('sample').hidden=!!n
+$('stats').textContent=n+' kelime';$('openReader').disabled=!n;$('sample').hidden=$('emptyTools').hidden=!!n
 const factor=Number((s.value/35).toFixed(2)).toLocaleString('tr-TR')+'×'
 $('rate').textContent=factor;$('now').textContent=factor
 s.setAttribute('aria-valuetext',factor+' normal hız')
@@ -1122,6 +1142,50 @@ $('fileDoc').onchange=async e=>{
 }
 
 
+
+const writing=$('writing')
+$('expandText').onclick=()=>{
+ const scroll=d.scrollTop
+ writing.append(d)
+ writing.showModal()
+ d.focus()
+ d.scrollTop=scroll
+}
+$('doneWriting').onclick=()=>writing.close()
+writing.onclose=()=>{
+ const scroll=d.scrollTop
+ document.querySelector('article footer').before(d)
+ d.scrollTop=scroll
+ $('expandText').focus({preventScroll:true})
+}
+$('pasteText').onclick=async()=>{
+ try{
+  const value=await navigator.clipboard.readText()
+  if(!value.trim())return $('pasteHint').textContent='Panoda metin yok.'
+  if(d.value.trim())return
+  d.value=value
+  d.setSelectionRange(0,0)
+  d.scrollTop=0
+  update()
+ }catch{
+  d.focus()
+  $('pasteHint').textContent='Metin alanına basılı tutup Yapıştır’ı seç veya Ctrl+V kullan.'
+ }
+}
+const fineButtons=document.querySelectorAll('[data-adjust]')
+const syncFine=()=>{
+ for(const button of fineButtons){
+  const slider=button.parentElement.querySelector('input')
+  button.disabled=slider.value===(button.dataset.adjust==='1'?slider.max:slider.min)
+ }
+}
+for(const button of fineButtons)button.onclick=()=>{
+ const slider=button.parentElement.querySelector('input')
+ slider.stepUp(Number(button.dataset.adjust))
+ slider.dispatchEvent(new Event('input',{bubbles:true}))
+}
+window.syncFine=syncFine
+syncFine()
 </script></html>
 
 
