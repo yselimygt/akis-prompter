@@ -326,6 +326,13 @@ dialog .go{font-size:15px;padding:12px}
 <dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><b id="pinOut" hidden></b><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="relayButton">Ağ ayarları</button><button id="closeSheet">Kapat</button><div id="methods" hidden><small>Bu telefonu kumanda olarak kullan</small><button id="enterCode">Kod gir</button><button id="scanAlso">QR okut</button></div></dialog>
 <dialog id="writing"><div><b>Konuşma metni</b><button id="doneWriting">Bitti ✓</button></div></dialog>
 <style>
+
+#quickSettings #controls{border:0;background:transparent}
+#quickSettings summary{gap:8px;min-height:54px}
+#quickValues{margin-left:auto;color:var(--lime);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#quickSettings summary:after{margin-left:5px;flex-shrink:0;transition:transform .18s}
+@media(max-width:370px){#quickSettings summary{padding-inline:10px;font-size:14px}#quickValues{font-size:13px}}
+#editor #docBar{display:none}
 #expandText,#emptyTools button{min-height:44px;font-size:14px}
 #emptyTools:not([hidden]){display:flex;gap:15px;order:0}
 #emptyTools button{padding:0}
@@ -347,9 +354,9 @@ html:has(#writing[open]){overflow:hidden}
 <div id="emptyTools"><button id="pasteText">Panodan yapıştır</button><button id="sample">Örnek dene</button></div>
 <small id="pasteHint" role="status"></small><div id="docBar"><button id="chooseDoc">Dosya aç</button><button id="library">Kütüphane</button><button id="saveBook">Kaydet</button><button id="help" aria-label="Rehber">?</button></div><input id="fileDoc" type="file" accept=".pdf,.docx,.doc,.txt" hidden><span id="docTitle"></span><textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
 <footer><span id="stats"></span><span id="saved"></span></footer></article>
-<aside><div id="controls"><div><div class="fine"><label for="speed">Okuma hızı<output id="rate"></output></label><div><button data-adjust="-1" aria-label="Okuma hızı azalt">−</button><input type="range" id="speed" min="5" max="150" value="35"><button data-adjust="1" aria-label="Okuma hızı artır">+</button></div></div><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
+<aside><details id="quickSettings"><summary>Hız ve yazı boyutu<span id="quickValues"></span></summary><div id="controls"><div><div class="fine"><label for="speed">Okuma hızı<output id="rate"></output></label><div><button data-adjust="-1" aria-label="Okuma hızı azalt">−</button><input type="range" id="speed" min="5" max="150" value="35"><button data-adjust="1" aria-label="Okuma hızı artır">+</button></div></div><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
 <div class="fine"><label for="size">Yazı boyutu<output id="font"></output></label><div><button data-adjust="-1" aria-label="Yazı boyutu azalt">−</button><input type="range" id="size" min="20" max="88" value="32"><button data-adjust="1" aria-label="Yazı boyutu artır">+</button></div></div>
-</div><details id="more"><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Okuma ayarları</summary><div id="look"><div class="row"><b>Okuma ekranı</b><button id="fade" aria-pressed="true">Satırları soldur</button></div>
+</div></details><details id="more"><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Okuma ayarları</summary><div id="look"><div class="row"><b>Okuma ekranı</b><button id="fade" aria-pressed="true">Satırları soldur</button></div>
 <div class="row" id="colors"><button data-bg="#000000">Siyah</button><button data-bg="#0c1b34">Lacivert</button><button data-bg="#292c31">Koyu gri</button></div></div>
 <div id="options">
 <label>Metin genişliği<input type="range" id="widthCtl" min="45" max="100" value="88"><output id="widthNow"></output></label>
@@ -532,7 +539,7 @@ $('typeNow').textContent=z.value+' px';
 let n=d.value.trim().split(/\s+/).filter(Boolean).length
 $('stats').textContent=n+' kelime';$('openReader').disabled=!n;$('sample').hidden=$('emptyTools').hidden=!!n
 const factor=Number((s.value/35).toFixed(2)).toLocaleString('tr-TR')+'×'
-$('rate').textContent=factor;$('now').textContent=factor
+$('quickValues').textContent=factor+' · '+z.value+' px';$('rate').textContent=factor;$('now').textContent=factor
 s.setAttribute('aria-valuetext',factor+' normal hız')
 for(const btn of document.querySelectorAll('[data-speed]'))btn.setAttribute('aria-pressed',btn.dataset.speed===s.value)
 $('font').textContent=z.value+' px'
