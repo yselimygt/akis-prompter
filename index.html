@@ -289,11 +289,43 @@ article,#panel{transition:border-color .18s,opacity .2s}
 #suggest button{min-width:40px;padding:8px 10px;font-size:14px}
 #suggest #skipInstall{background:transparent;font-size:22px;padding:4px;min-width:32px}
 @media(min-width:940px){#suggest{display:none}}
-</style><main id="editor">
+</style><style>
+#docBar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:9px}
+#docBar button{flex:1;background:#272d30;color:#ebeff1;min-height:41px;font-size:14px;padding:5px 7px;white-space:nowrap}
+#docBar #help{flex:none;width:40px;color:var(--lime)}
+#docBar button:disabled{opacity:.46}
+#docTitle{color:var(--lime);font-size:13px;font-weight:550;display:block;overflow-wrap:anywhere}
+#docTitle:empty{display:none}
+#docTitle:not(:empty){margin-top:8px}
+article{min-height:280px}
+#guideBox,#libraryBox,#saveBox,#loadBox,#relayBox{width:min(430px,95vw);max-height:88dvh;text-align:left;padding:20px}
+dialog input:not([type=file]){display:block;width:100%;border:1px solid #535c61;border-radius:12px;padding:12px;background:#101416;font-size:16px}
+dialog h2{font-size:21px}dialog p{color:#c7cdd1}
+dialog .go{font-size:15px;padding:12px}
+#books{max-height:43dvh;overflow:auto;overscroll-behavior:contain}
+.book{display:flex;align-items:center;gap:4px;border-bottom:1px solid #383f42;padding:9px 0}
+.book button{padding:8px;margin:0}.book button:first-child{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;background:none;color:white;font-size:16px}
+.book small{display:block;font-weight:400;margin-top:4px}
+#preview{background:#0f1214;padding:12px;border-radius:12px;white-space:pre-wrap;max-height:35dvh;overflow:auto;overflow-wrap:anywhere}
+#guideBox .step{color:var(--lime);font-size:13px;display:block;margin-bottom:10px}
+#guideBox p{line-height:1.6}
+#resume{width:100%;margin-bottom:6px;color:var(--lime);font-size:15px}
+#relayButton{font-size:13px;color:#b3c6d3;background:transparent;padding:6px}
+#relayBox input{margin-bottom:9px}
+#awakeNote{font-size:12px;color:#ffdb9e}
+#controls{min-width:0}
+@media(max-width:380px){#docBar button{font-size:12px;padding:3px}article{padding-inline:11px}#docBar #help{width:36px}}
+</style>
+<dialog id="guideBox"><small class="step" id="step"></small><h2 id="guideTitle"></h2><p id="lesson"></p><div class="row"><button id="skip">Atla</button><button id="prevLesson">Geri</button><button class="go" id="nextLesson">İleri</button></div></dialog>
+<dialog id="libraryBox"><div class="row"><h2>Metinlerim</h2><button data-exit>Kapat</button></div><p>Bu cihazda saklanır. Düzenlemelerini kaydetmek için Kaydet’e dokun.</p><input type="search" id="searchBook" placeholder="Başlık veya metin ara" aria-label="Metin ara"><div id="books"></div><button id="newDoc">+ Yeni metin</button></dialog>
+<dialog id="saveBox"><form id="saveForm"><h2>Metni kaydet</h2><p>Başlık</p><input id="bookName" maxlength="90" required aria-label="Başlık"><p id="saveError"></p><button class="go" id="commitBook">Kaydet</button><button type="button" id="copyBook">Kopya kaydet</button><button type="button" data-exit>Vazgeç</button></form></dialog>
+<dialog id="loadBox"><h2>Dosyadan metin al</h2><p id="importStatus" role="status"></p><div id="preview" hidden></div><button id="useText" class="go" hidden>Metni aç</button><button data-exit>Kapat</button></dialog>
+<dialog id="relayBox"><form id="relayForm"><h2>Gelişmiş bağlantı</h2><p>Doğrudan bağlantı kurulamıyorsa kendi TURN sunucunun bilgilerini gir. Bu oturumda yeni bağlantılara uygulanır.</p><input id="turnUrl" placeholder="turns:sunucu:443" aria-label="TURN adresi"><input id="turnUser" placeholder="Kullanıcı adı" autocomplete="off"><input id="turnPass" type="password" placeholder="Parola" autocomplete="off"><button class="go">Uygula</button><button type="button" data-exit>Vazgeç</button></form></dialog>
+<main id="editor">
 <header><strong><svg aria-hidden="true" width="38" height="38" viewBox="10 10 88 80" style="margin-right:7px"><g fill="#c4f888"><path d="M32 48 46 21Q48 17 53 17H57Q62 17 64 21L78 48H64L55 30 46 48Z"/><path d="M21 70H35L30 80Q29 82 26 82H17Q14 82 16 79Z M75 70H89L94 79Q96 82 93 82H84Q81 82 80 80Z"/></g><path fill="#f4ffe7" d="M21 54H59V50Q59 47 62 48.5L81 58Q84 59.5 81 61L62 70.5Q59 72 59 69V65H16Q13 65 14.5 62L18 56Q19 54 21 54Z"/></svg>Akış</strong><small class="version">TELEPROMPTER</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="scan" aria-label="QR okut" title="QR okut"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M6 12h12"/><path d="M7 7h3v2H7zM14 7h3v2h-3zM7 15h3v2H7zM14 15v2h3"/></svg><span>QR okut</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header><div id="suggest" hidden><span>Akış’ı ana ekrana ekle<small>Tek dokunuşla aç, çevrimdışı da oku.</small></span><button class="go" id="addApp">Ekle</button><button id="skipInstall" aria-label="Öneriyi kapat">×</button></div>
-<dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><b id="pinOut" hidden></b><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="closeSheet">Kapat</button><div id="methods" hidden><small>Bu telefonu kumanda olarak kullan</small><button id="enterCode">Kod gir</button><button id="scanAlso">QR okut</button></div></dialog>
+<dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><b id="pinOut" hidden></b><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="relayButton">Ağ ayarları</button><button id="closeSheet">Kapat</button><div id="methods" hidden><small>Bu telefonu kumanda olarak kullan</small><button id="enterCode">Kod gir</button><button id="scanAlso">QR okut</button></div></dialog>
 <article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
-<textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
+<div id="docBar"><button id="chooseDoc">Dosya aç</button><button id="library">Kütüphane</button><button id="saveBook">Kaydet</button><button id="help" aria-label="Rehber">?</button></div><input id="fileDoc" type="file" accept=".pdf,.docx,.doc,.txt" hidden><span id="docTitle"></span><textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
 <footer><span id="stats"></span><span id="saved"></span></footer></article>
 <aside><div id="controls"><div><label>Okuma hızı<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
 <label>Yazı boyutu<input type="range" id="size" min="20" max="88" value="32"><output id="font"></output></label>
@@ -305,7 +337,7 @@ article,#panel{transition:border-color .18s,opacity .2s}
 <small id="hint"></small>
 <small>5 saniye geri sarmak için okuma ekranına çift dokun.</small>
 </div><div class="row toggles"><button id="mirror" aria-pressed="false">↔ Ayna</button><button id="delay" aria-pressed="true">3 sn geri sayım</button></div>
-</details></aside><div id="action"><button class="go" id="openReader"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M6 3L21 12 6 21Z"/></svg>Okuma ekranına geç</button><small class="signature">powered by <b>yselimygt</b></small></div>
+</details></aside><div id="action"><button id="resume" hidden>Kaldığın yerden devam et</button><button class="go" id="openReader"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M6 3L21 12 6 21Z"/></svg>Okuma ekranına geç</button><small class="signature">powered by <b>yselimygt</b></small></div>
 </main>
 <dialog id="scanner"><h2>QR okut</h2><video id="camera" muted playsinline autoplay hidden></video><small id="scanNote" role="status"></small><input type="file" id="qrFile" accept="image/*" hidden><button id="chooseQr">Görsel seç</button><button id="retryCamera">Kamerayı aç</button><button id="scanCode">Kod gir</button><button id="cancelScan">Kapat</button></dialog><main id="remote" hidden><header><strong><svg aria-hidden="true" width="38" height="38" viewBox="10 10 88 80" style="margin-right:7px"><g fill="#c4f888"><path d="M32 48 46 21Q48 17 53 17H57Q62 17 64 21L78 48H64L55 30 46 48Z"/><path d="M21 70H35L30 80Q29 82 26 82H17Q14 82 16 79Z M75 70H89L94 79Q96 82 93 82H84Q81 82 80 80Z"/></g><path fill="#f4ffe7" d="M21 54H59V50Q59 47 62 48.5L81 58Q84 59.5 81 61L62 70.5Q59 72 59 69V65H16Q13 65 14.5 62L18 56Q19 54 21 54Z"/></svg>Akış</strong><small>KUMANDA</small></header>
 <div id="meter"><p id="status" role="status">Bağlanıyor…</p><span id="remainingRemote"></span><div id="track"><div id="progressRemote"></div></div></div>
@@ -459,7 +491,7 @@ try{
  $('more').after(history)
  }
  if(a){paper=a.paper||paper;set('fade',a.fade!==false);widthCtl.value=a.width||88;set("natural",a.natural!==false);if(a.spacing>=110&&a.spacing<=220)spacing=a.spacing;d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}}catch{}
-function update(){
+function update(){if(window.libraryReady)draftChanged();
 for(const slider of [s,z,widthCtl])slider.style.setProperty('--pct',100*(slider.value-slider.min)/(slider.max-slider.min)+'%')
 
 r.style.setProperty('--paper',paper);r.classList.toggle('fading',on('fade'))
@@ -492,10 +524,66 @@ for(let id of ['mirror','delay','voice','natural','fade'])$(id).onclick=()=>{set
 $('sample').onclick=()=>{d.value='Merhaba, bugün size küçük bir hikâye anlatacağım.\n\nİlk kez kameranın karşısına geçtiğimde söyleyeceğim her şeyi ezberlemiştim. Kayıt tuşuna bastım ve ilk cümleyi unuttum.\n\nSonra derin bir nefes aldım. Karşımda bir arkadaşım varmış gibi konuşmaya başladım. İşte o anda her şey kolaylaştı.';update()}
 update()
 let pos=0,end=1,last=0,run=false,timer,frame,lock
-function paint(){pos=Math.max(0,Math.min(end,pos));t.style.transform='translateY('+(v.clientHeight*.5-z.value*spacing/200-pos)+'px) scaleX('+(on('mirror')?-1:1)+')';q.value=1000*pos/end;remaining()}
+function paint(){pos=Math.max(0,Math.min(end,pos));t.style.transform='translateY('+(v.clientHeight*.5-z.value*spacing/200-pos)+'px) scaleX('+(on('mirror')?-1:1)+')';q.value=1000*pos/end;remaining();if(run)checkpoint()}
 function layout(){if(r.hidden)return;let ratio=pos/end;end=t.offsetHeight;indexText();pos=ratio*end;paint()}
 new ResizeObserver(layout).observe(v)
-async function awake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;if(r.hidden)lock.release()}}catch{}}
+let retryCount=0,retryTask,signalTask,staleTask,resumeToken='',rejoinUntil=0,receivedAt=0,turnServer=null
+$('relayButton').onclick=()=>$('relayBox').showModal()
+$('relayForm').onsubmit=e=>{
+ e.preventDefault()
+ const address=$('turnUrl').value.trim()
+ if(address&&!/^turns?:[\w.-]+(?::\d{1,5})?(?:\?transport=(tcp|udp))?$/i.test(address)){alert('Geçerli bir TURN adresi gir.');return}
+ turnServer=address?{urls:address,username:$('turnUser').value,credential:$('turnPass').value}:null
+ $('relayBox').close()
+ if(!remoteID&&!link&&peer)connect()
+}
+function signalAgain(owner){
+ clearTimeout(signalTask)
+ if(owner!==peer||owner.destroyed)return
+ signalTask=setTimeout(()=>{
+ if(peer!==owner||owner.destroyed)return
+ if(owner.disconnected){try{owner.reconnect()}catch{};signalAgain(owner)}
+ },3000)
+}
+function disconnected(ch){
+ if(ch!==link)return
+ link=null;clearInterval(watch);clearInterval(staleTask);panel.disabled=true
+ if(remoteID)return fail()
+ $('pairText').textContent='Bekleniyor'
+ if(!r.hidden)toast('Kumanda yeniden bağlanıyor…')
+ if(sheet.open&&$('heading').textContent==='Kumanda bağla')showPair()
+ clearTimeout(pairTimer)
+ pairTimer=setTimeout(()=>{if(!link){cleanup();if(sheet.open&&$('heading').textContent==='Kumanda bağla')sheet.close()}},300000)
+}
+function scheduleJoin(){
+ if(!remoteID||!resumeToken||Date.now()>rejoinUntil||retryCount>=10)return false
+ cleanup()
+ statusEl.textContent='Yeniden bağlanıyor…'
+ $('retry').hidden=false;$('anotherPin').hidden=false
+ retryTask=setTimeout(()=>connect(0,true),Math.min(8000,800*2**retryCount++))
+ return true
+}
+function monitorState(){
+ receivedAt=Date.now()
+ if(staleTask)return
+ staleTask=setInterval(()=>{
+ if(link&&!document.hidden&&Date.now()-receivedAt>10000)disconnected(link)
+ },2000)
+}
+window.addEventListener('online',()=>{if(peer?.disconnected)signalAgain(peer);if(remoteID&&!link&&resumeToken)connect(0,true)})
+let wakePending=false
+async function awake(){
+ if(document.hidden||wakePending||lock||!navigator.wakeLock)return
+ wakePending=true
+ try{
+ const handle=await navigator.wakeLock.request('screen')
+ lock=handle
+ handle.onrelease=()=>{if(lock===handle)lock=null;if(!document.hidden&&(!r.hidden||!$('remote').hidden))setTimeout(()=>{if(!r.hidden||!$('remote').hidden)awake()},1400)}
+ if(r.hidden&&$('remote').hidden)handle.release()
+ }catch{if(!r.hidden&&!navigator.userAgent.includes('AkisAndroid/'))toast('Ekran kilidi engellenemedi. Cihaz ayarlarını kontrol et.')}
+ finally{wakePending=false}
+}
+
 $('openReader').onclick=()=>{t.textContent=d.value.trim();t.style.fontSize=$('guide').style.fontSize=z.value+'px';$('editor').hidden=true;r.hidden=false;pos=0;voiceMode=false;note.textContent="";orient();awake();document.documentElement.requestFullscreen?.().catch(()=>{})}
 const dock=$('dock')
 let hideTimer
@@ -508,7 +596,7 @@ if(auto&&reveal)hideTimer=setTimeout(()=>syncDock(),3000)
 dock.addEventListener('pointerdown',()=>clearTimeout(hideTimer))
 dock.addEventListener('pointerup',()=>syncDock(true))
 dock.addEventListener('pointercancel',()=>syncDock(true))
-function stop(){run=false;silence();if(voiceMode){cursor=pos>=end?words.length:words.findIndex(w=>w.row>=Math.round(pos/lineH()));if(cursor<0)cursor=words.length;remaining()}syncDock();cancelAnimationFrame(frame);clearInterval(timer);c.hidden=true;p.textContent=pos>=end?'Tekrar':pos?'Devam':'Başlat'}
+function stop(){checkpoint(true);run=false;silence();if(voiceMode){cursor=pos>=end?words.length:words.findIndex(w=>w.row>=Math.round(pos/lineH()));if(cursor<0)cursor=words.length;remaining()}syncDock();cancelAnimationFrame(frame);clearInterval(timer);c.hidden=true;p.textContent=pos>=end?'Tekrar':pos?'Devam':'Başlat'}
 function toggle(){if(run)return stop();if(on('voice')&&!words.length){fallback('Metinde okunabilir kelime yok');return}if(pos>=end){pos=0;paint()}run=true;p.textContent='Duraklat';awake()
 if(!pos&&on('delay')){let n=3;c.hidden=false;c.textContent=n;timer=setInterval(()=>{if(--n)c.textContent=n;else{clearInterval(timer);start()}},1000)}else start()}
 p.onclick=toggle
@@ -587,7 +675,7 @@ v.onclick=()=>{
 dock.addEventListener('pointerdown',()=>{clearTimeout(tapTimer);tapped=0})
 
 v.onpointercancel=()=>drag=null
-document.onvisibilitychange=()=>{if(!r.hidden){if(document.hidden)stop();else awake()}}
+document.onvisibilitychange=()=>{if(!document.hidden&&!$('remote').hidden)awake();if(!r.hidden){if(document.hidden)stop();else awake()}}
 document.onkeydown=e=>{if(r.hidden)return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();change(e.key==='ArrowUp'?7:-7)}}
 const sheet=$('sheet'),pair=$('pair'),statusEl=$('status'),panel=$('panel')
 let installEvent,peer,link,url='',secret='',watch,timeoutId
@@ -650,21 +738,21 @@ $('install').onclick=async()=>{
  hideOffer();modal('Ana ekrana ekle','iPhone ve iPad’de Safari’de Paylaş → Ana Ekrana Ekle seçeneğini kullan.\n\nAndroid’de Chrome menüsünden Ana ekrana ekle veya Uygulamayı yükle seçeneğine dokun.')
 }
 $('closeSheet').onclick=()=>sheet.close()
-function cleanup(){clearRequest();clearTimeout(pairTimer);sessionCode='';$('remainingRemote').textContent='';$('progressRemote').style.transform='scaleX(0)';
+function cleanup(){clearTimeout(retryTask);clearTimeout(signalTask);clearInterval(staleTask);staleTask=null;clearRequest();clearTimeout(pairTimer);sessionCode='';$('remainingRemote').textContent='';$('progressRemote').style.transform='scaleX(0)';
  clearTimeout(timeoutId);clearInterval(watch)
  let old=peer;peer=null;link=null;url='';secret='';old?.destroy()
  $('pairText').textContent='Telefon bağla';pair.classList.remove('active');panel.disabled=true
 }
-$('disconnect').onclick=()=>{cleanup();sheet.close()}
-function fail(){
+$('disconnect').onclick=()=>{if(link?.open)link.send({end:true});cleanup();sheet.close()}
+function fail(){if(scheduleJoin())return;
  cleanup()
- if(remoteID){$('anotherPin').hidden=false;statusEl.textContent='Bağlanamadı. Kodu ve Wi-Fi bağlantısını kontrol et.';$('retry').hidden=false}
+ if(remoteID){$('anotherPin').hidden=false;statusEl.textContent='Bağlanamadı. Kodu ve internet bağlantısını kontrol et.';$('retry').hidden=false}
 
- else if(sheet.open&&$('heading').textContent.includes('Kumanda'))modal('Kumanda bağlantısı kesildi','İki cihazı aynı Wi-Fi ağına bağlayıp yeniden dene.')
+ else if(sheet.open&&$('heading').textContent.includes('Kumanda'))modal('Kumanda bağlantısı kesildi','İnternet bağlantını kontrol edip tekrar dene.')
  else if(!r.hidden)toast('Kumanda bağlantısı kesildi')
 }
 function showPair(){
- modal('Kumanda bağla',link?'Telefon bağlı. Okuma ekranına geçebilirsin.':url?'Aynı Wi-Fi’daki ikinci telefonda Telefon bağla → Kod gir’i seç veya QR okut. Eşleştirme için internet gerekir.':'Bağlantı hazırlanıyor…')
+ modal('Kumanda bağla',link?'Telefon bağlı. Okuma ekranına geçebilirsin.':url?'İkinci telefonda Telefon bağla → Kod gir’i seç veya QR okut. Eşleştirme için internet gerekir.':'Bağlantı hazırlanıyor…')
  $('disconnect').hidden=false
  if(!link&&url){$('pinOut').hidden=false;$('pinOut').textContent=sessionCode;const qr=qrcode(0,'M');qr.addData(url);qr.make();$('qr').innerHTML=qr.createImgTag(5,20,'Kumanda bağlantısı');$('copyLink').hidden=false}
 }
@@ -673,9 +761,11 @@ function sendState(){
  if(link?.open)link.send({ready:!r.hidden,progress:pos/end,play:p.textContent,rate:$('rate').textContent,size:z.value,gap:$('gapNow').textContent,time:$('remaining').textContent,voice:on('voice')})
 }
 function receive(state){
+ if(typeof state?.resume==='string'&&/^[0-9a-f]{32}$/.test(state.resume)){resumeToken=state.resume;return}
+ if(state?.end===true){resumeToken='';cleanup();statusEl.textContent='Bağlantı sonlandırıldı.';$('anotherPin').hidden=false;return}
  if(!state||typeof state.ready!=='boolean')return
  clearTimeout(timeoutId)
- panel.disabled=!state.ready
+ retryCount=0;rejoinUntil=Date.now()+300000;monitorState();panel.disabled=!state.ready
  const statusText=state.ready?'Bağlı':'Bağlı · İlk telefonda okuma ekranına geç.'
  if(statusEl.textContent!==statusText)statusEl.textContent=statusText
  $('remainingRemote').textContent=state.ready?state.time:''
@@ -688,16 +778,20 @@ function receive(state){
  }
  for(const b of panel.querySelectorAll('[data-cmd=slower],[data-cmd=faster]'))b.disabled=state.voice
 }
-function connect(attempt=0){
+function connect(attempt=0,rejoining=false){
+ if(!rejoining){resumeToken='';rejoinUntil=0;retryCount=0}
+ if(remoteID)awake()
  cleanup()
  if(remoteID){$('anotherPin').hidden=true;statusEl.textContent='Bağlanıyor…';$('retry').hidden=true}
  else showPair()
  timeoutId=setTimeout(fail,30000)
  try{
- const config={secure:true,config:{iceServers:remoteID&&!remoteID[2]?[]:[{urls:'stun:stun.l.google.com:19302'}]}}
+ const config={secure:true,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...(turnServer?[turnServer]:[])]}}
  if(!remoteID)sessionCode=digits()
  const owner=peer=remoteID?new Peer(config):new Peer('akis-v3-'+sessionCode,config)
+ owner.on('disconnected',()=>{if(owner===peer)signalAgain(owner)})
  owner.on('error',err=>{
+ if(owner===peer&&!remoteID&&secret&&err.type!=='unavailable-id'){signalAgain(owner);return}
  if(peer!==owner||link?.open)return
  if(!remoteID&&err.type==='unavailable-id'&&attempt<5)return connect(attempt+1)
  fail()
@@ -708,7 +802,7 @@ function connect(attempt=0){
  const channel=link=owner.connect(remoteID[1],{reliable:true,serialization:'json'})
  channel.on('open',()=>{
  if(link!==channel)return
- if(remoteID[2])channel.send({auth:remoteID[2]})
+ if(resumeToken)channel.send({auth:resumeToken});else if(remoteID[2])channel.send({auth:remoteID[2]})
  else{
  const tag=digits().slice(0,2)
  statusEl.textContent='Doğrulama sayısı '+tag+' · İlk telefondan onayla.'
@@ -716,9 +810,9 @@ function connect(attempt=0){
  clearTimeout(timeoutId);timeoutId=setTimeout(fail,47000)
  }
  })
- channel.on('data',receive)
- channel.on('close',()=>{if(channel===link)fail()})
- channel.on('error',()=>{if(channel===link)fail()})
+ channel.on('data',state=>{if(channel===link)receive(state)})
+ channel.on('close',()=>{disconnected(channel)})
+ channel.on('error',()=>{disconnected(channel)})
  }else{
  clearTimeout(timeoutId)
  secret=crypto.randomUUID().replaceAll('-','')
@@ -729,18 +823,18 @@ function connect(attempt=0){
  }
  })
  owner.on('connection',ch=>{
- if(remoteID||link||owner!==peer)return ch.close()
+ if(remoteID||owner!==peer)return ch.close()
  let expiry=setTimeout(()=>ch.close(),10000)
- ch.on('close',()=>{if(pending===ch)clearRequest(false);if(link===ch)fail()})
- ch.on('error',()=>{if(link===ch)fail()})
+ ch.on('close',()=>{if(pending===ch)clearRequest(false);disconnected(ch)})
+ ch.on('error',()=>{disconnected(ch)})
  ch.on('data',msg=>{
  if(owner!==peer)return
  if(ch!==link){
- if(link||!secret||pending)return ch.close()
+ if(!secret||pending)return ch.close();if(link){if(msg?.auth!==secret)return ch.close();const old=link;link=null;clearInterval(watch);old.close()}
  const approve=()=>{if(owner!==peer||link||!ch.open)return;clearRequest(false);clearTimeout(pairTimer);
  clearTimeout(expiry);link=ch;$('pairText').textContent='● Kumanda bağlı';pair.classList.add('active')
  if(sheet.open&&$('heading').textContent==='Kumanda bağla')showPair()
- sendState();watch=setInterval(sendState,650)
+ ch.send({resume:secret});sendState();watch=setInterval(sendState,650)
  }
  if(msg?.auth===secret)return approve()
  if(!sheet.open||$('pinOut').hidden||typeof msg?.request!=='string'||!/^\d{2}$/.test(msg.request))return ch.close()
@@ -759,9 +853,9 @@ function connect(attempt=0){
  }catch{fail()}
 }
 pair.onclick=()=>peer?showPair():connect()
-$('retry').onclick=connect
+$('retry').onclick=()=>connect(0,!!resumeToken)
 for(const b of panel.querySelectorAll('button'))b.onclick=()=>{if(link?.open)link.send(b.dataset.cmd)}
-if(remoteID){$('editor').hidden=true;$('remote').hidden=false;connect()}
+if(remoteID){$('editor').hidden=true;$('remote').hidden=false;setTimeout(()=>connect(),0)}
 
 const scanner=$('scanner'),camera=$('camera'),statusScan=$('scanNote')
 let stream,scanTimer,scanSession=0
@@ -828,6 +922,205 @@ $('qrFile').onchange=async e=>{
  }catch{statusScan.textContent='Görsel okunamadı. Başka bir görsel seç.'}
 }
 $('jump').onclick=()=>{rewind();syncDock(true)}
+
+const lessons=[
+ ['Metnini hazırla','Yaz, yapıştır veya Dosya aç ile PDF ve Word metni al. Kaydet’e dokunarak ad ver. Kütüphane yalnızca bu cihazda saklanır.'],
+ ['Okumayı yönet','Hızı ve yazıyı ayarla. Başlat’a dokun. Yatayda tek dokunuş tuşları gösterir, çift dokunuş 5 saniye geri sarar. Son konumun otomatik kaydedilir.'],
+ ['İkinci telefonu bağla','Telefon bağla’ya dokun. İkinci cihazdan QR okut veya dört haneli kodu gir. İki cihazda da internet olmalı. Rehberi ? düğmesiyle yeniden açabilirsin.']
+]
+let lesson=0
+function teach(i){
+ lesson=i;$('step').textContent=(i+1)+' / '+lessons.length
+ $('guideTitle').textContent=lessons[i][0];$('lesson').textContent=lessons[i][1]
+ $('prevLesson').hidden=!i;$('nextLesson').textContent=i===2?'Başlayalım':'İleri'
+ if(!$('guideBox').open)$('guideBox').showModal()
+}
+$('help').onclick=()=>teach(0)
+$('skip').onclick=()=>$('guideBox').close()
+$('guideBox').onclose=()=>{try{localStorage.akisGuide='1'}catch{}}
+$('nextLesson').onclick=()=>lesson===2?$('guideBox').close():teach(lesson+1)
+$('prevLesson').onclick=()=>teach(lesson-1)
+for(const btn of document.querySelectorAll('[data-exit]'))btn.onclick=()=>btn.closest('dialog').close()
+if(!remoteID){try{if(!localStorage.akisGuide)teach(0)}catch{}}
+const bookKey='akis.books'
+let active='',title='',mark=null,textBefore=d.value,dirty=false,lastSave=0
+function readJSON(key,def){try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}}
+function allBooks(){return Object.values(readJSON(bookKey,{})).sort((a,b)=>b.time-a.time)}
+function persist(book,remove=false){
+ try{const all=readJSON(bookKey,{});if(remove)delete all[book.id];else all[book.id]=book;localStorage.setItem(bookKey,JSON.stringify(all));return true}
+ catch{alert('Cihazda yeterli alan yok veya kayıt izni kapalı.');return false}
+}
+const meta=readJSON('akis.meta',{})
+if(meta.text===d.value){active=meta.id||'';title=meta.title||'';dirty=!!meta.dirty}
+function pointKey(){return 'akis.point.'+(active&&!dirty?active:'draft')}
+function readPoint(){
+ const point=readJSON(pointKey(),null)
+ mark=point&&point.sample===fingerprint()?point:null
+}
+function fingerprint(){return [d.value.length,d.value.slice(0,60),d.value.slice(-60)].join('|')}
+function infoDoc(){
+ $('docTitle').textContent=title+(dirty&&active?' · değişiklik var':'')
+ $('saveBook').disabled=!d.value.trim()
+ $('resume').hidden=!mark||!mark.progress
+ if(mark)$('resume').textContent='Kaldığın yerden devam et · %'+Math.min(99,Math.round(mark.progress*100))
+}
+function saveMeta(){
+ try{localStorage.setItem('akis.meta',JSON.stringify({id:active,title,dirty,text:d.value}))}catch{}
+ infoDoc()
+}
+function draftChanged(){
+ if(d.value===textBefore)return
+ textBefore=d.value;dirty=true;mark=null
+ try{localStorage.removeItem(pointKey())}catch{}
+ saveMeta()
+}
+function checkpoint(force=false){
+ if(r.hidden||!end||(!force&&performance.now()-lastSave<1200))return
+ lastSave=performance.now()
+ const row=Math.round(pos/lineH())
+ let a=0,b=words.length
+ while(a<b){let i=(a+b)>>1;if(words[i].row<row)a=i+1;else b=i}
+ mark=pos>1&&pos<end-1?{sample:fingerprint(),progress:pos/end,idx:a,offset:pos/lineH()-(words[a]?.row??row)}:null
+ try{if(mark)localStorage.setItem(pointKey(),JSON.stringify(mark));else localStorage.removeItem(pointKey())}catch{}
+ infoDoc()
+}
+function restore(){
+ const old=mark
+ if(!old)return
+ $('openReader').click()
+ pos=words[old.idx]?Math.max(0,(words[old.idx].row+old.offset)*lineH()):end*old.progress
+ paint();stop()
+}
+$('resume').onclick=restore
+window.addEventListener('pagehide',()=>checkpoint(true))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint(true)})
+function selectText(text,name='',id=''){
+ if(d.value.trim()&&d.value!==text&&(dirty||!active)&&!confirm('Kaydedilmemiş taslağın değişecek. Devam edilsin mi?'))return false
+ active=id;title=name;textBefore=d.value=text;dirty=!id
+ if(!id)try{localStorage.removeItem(pointKey())}catch{}
+ readPoint();saveMeta();update();return true
+}
+function saveCurrent(copy){
+ const name=$('bookName').value.trim()
+ if(!name){$('saveError').textContent='Başlık gir.';return}
+ const id=!copy&&active?active:crypto.randomUUID()
+ if(!persist({id,name,text:d.value,time:Date.now()}))return
+ active=id;title=name;dirty=false
+ try{if(mark)localStorage.setItem(pointKey(),JSON.stringify(mark));else localStorage.removeItem(pointKey())}catch{}
+ saveMeta();$('saveBox').close()
+}
+$('saveBook').onclick=()=>{
+ $('bookName').value=title||d.value.trim().split('\n')[0].slice(0,48)
+ $('copyBook').hidden=!active;$('commitBook').textContent=active?'Güncelle':'Kaydet'
+ $('saveError').textContent='';$('saveBox').showModal();$('bookName').select()
+}
+$('saveForm').onsubmit=e=>{e.preventDefault();saveCurrent(false)}
+$('copyBook').onclick=()=>saveCurrent(true)
+function showBooks(){
+ let list=$('books');list.replaceChildren()
+ const query=normalize($('searchBook').value.trim())
+ for(const book of allBooks()){
+ if(query&&!normalize(book.name+' '+book.text).includes(query))continue
+ const item=document.createElement('div'),open=document.createElement('button'),desc=document.createElement('small'),del=document.createElement('button')
+ item.className='book';open.textContent=book.name
+ const progress=readJSON('akis.point.'+book.id,null)?.progress
+ desc.textContent=book.text.trim().split(/\s+/).length+' kelime'+(progress?' · %'+Math.round(progress*100):'')
+ open.append(desc);open.onclick=()=>{if(selectText(book.text,book.name,book.id))$('libraryBox').close()}
+ del.textContent='Sil';del.onclick=()=>{
+ if(!confirm('“'+book.name+'” kütüphaneden silinsin mi?')||!persist(book,true))return
+ try{localStorage.removeItem('akis.point.'+book.id)}catch{}
+ if(active===book.id){active='';dirty=true;saveMeta()}
+ showBooks()}
+ item.append(open,del);list.append(item)
+ }
+ if(!list.children.length)list.textContent=query?'Eşleşme yok.':'Henüz kayıtlı metin yok.'
+}
+$('library').onclick=()=>{$('searchBook').value='';showBooks();$('libraryBox').showModal()}
+$('searchBook').oninput=showBooks
+$('newDoc').onclick=()=>{if(selectText('')){$('libraryBox').close();d.focus()}}
+readPoint();infoDoc()
+
+window.libraryReady=true;
+function loadLib(url){return new Promise((ok,bad)=>{const el=document.createElement('script');el.src=url;el.onload=ok;el.onerror=bad;document.head.append(el)})}
+async function readDocx(bytes){
+ if(!window.fflate)await loadLib('./zip.js')
+ const data=fflate.unzipSync(bytes,{filter:f=>f.name==='word/document.xml'&&f.originalSize<24000000})['word/document.xml']
+ if(!data)throw Error('Word belgesi açılamadı.')
+ const doc=new DOMParser().parseFromString(new TextDecoder().decode(data),'application/xml')
+ if(doc.querySelector('parsererror'))throw Error('Word metni okunamadı.')
+ return [...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagName('*')].map(n=>n.localName==='t'?n.textContent:n.localName==='br'?'\n':n.localName==='tab'?' ':'').join('')).join('\n')
+}
+async function readDoc(bytes){
+ if(!window.CFB)await loadLib('./word.js')
+ const file=CFB.read(bytes,{type:'array'}),stream=n=>{const part=CFB.find(file,n)?.content;return part?new Uint8Array(part):null}
+ const wd=stream('WordDocument')
+ if(!wd)throw Error('Bu DOC biçimini DOCX olarak kaydedip yeniden dene.')
+ const dv=b=>new DataView(b.buffer,b.byteOffset,b.byteLength),v=dv(wd),flags=v.getUint16(10,true)
+ if(flags&256)throw Error('Parola korumalı DOC açılamıyor.')
+ const table=stream(flags&512?'1Table':'0Table'),tv=dv(table)
+ let off=v.getUint32(418,true),limit=v.getUint32(76,true)
+ while(table[off]===1)off+=3+tv.getUint16(off+1,true)
+ if(table[off]!==2)throw Error('Bu DOC dosyasını DOCX olarak kaydedip yeniden dene.')
+ const pieces=(tv.getUint32(off+1,true)-4)/12
+ if(!Number.isInteger(pieces)||pieces>100000)throw Error('Geçersiz DOC.')
+ off+=5;let result=''
+ for(let i=0;i<pieces;i++){
+ const from=tv.getUint32(off+4*i,true),to=Math.min(limit,tv.getUint32(off+4*i+4,true))
+ if(from>=limit)break
+ const raw=tv.getUint32(off+4*(pieces+1)+8*i+2,true),single=raw&0x40000000
+ const start=(raw&0x3fffffff)/(single?2:1)
+ if(to<from||result.length+to-from>500000)throw Error('DOC çok büyük.')
+ result+=new TextDecoder(single?'windows-1254':'utf-16le').decode(wd.subarray(start,start+(to-from)*(single?1:2)))
+ }
+ return result.replace(/\r/g,'\n').replace(/\x07/g,' ').replace(/[\x00-\x08\x0e-\x1f]/g,'')
+}
+async function readPdf(bytes,job){
+ const pdf=await import('./pdf.mjs')
+ pdf.GlobalWorkerOptions.workerSrc=new URL('./worker.mjs',location.href).href
+ const task=pdf.getDocument({data:bytes,isEvalSupported:false,disableFontFace:true})
+ try{
+ const doc=await task.promise
+ let text=''
+ for(let n=1;n<=doc.numPages;n++){
+ if(job!==loadJob)return ''
+ $('importStatus').textContent='PDF okunuyor · '+n+' / '+doc.numPages
+ const page=await doc.getPage(n),content=await page.getTextContent()
+ let x=null,y=null
+ for(const item of content.items){
+ if(typeof item.str!=='string')continue
+ if(y!==null&&Math.abs(item.transform[5]-y)>Math.max(3,item.height*.55))text+='\n'
+ else if(x!==null&&item.transform[4]-x>1&&!/\s$/.test(text))text+=' '
+ text+=item.str;x=item.transform[4]+item.width;y=item.transform[5]
+ if(item.hasEOL){text+='\n';x=y=null}
+ }
+ text+='\n';page.cleanup()
+ if(text.length>500000)throw Error('PDF çok uzun.')
+ }
+ return text
+ }finally{await task.destroy()}
+}
+let loadJob=0
+$('chooseDoc').onclick=()=>$('fileDoc').click()
+$('loadBox').onclose=()=>{loadJob++;$('preview').textContent=''}
+$('fileDoc').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return
+ const job=++loadJob,ext=file.name.split('.').pop().toLowerCase()
+ $('preview').hidden=$('useText').hidden=true;$('importStatus').textContent='Dosya okunuyor…';$('loadBox').showModal()
+ try{
+ if(file.size>32*1024*1024)throw Error('En fazla 32 MB boyutunda dosya seç.')
+ const bytes=new Uint8Array(await file.arrayBuffer())
+ let text=ext==='pdf'?await readPdf(bytes,job):ext==='docx'?await readDocx(bytes):ext==='doc'?await readDoc(bytes):ext==='txt'?new TextDecoder().decode(bytes):''
+ if(job!==loadJob)return
+ text=text.replace(/\n{3,}/g,'\n\n').trim()
+ if(!text)throw Error('Metin bulunamadı. Taranmış görseller için önce metin tanıma gerekir.')
+ if(text.length>500000)throw Error('Metin çok uzun. Dosyayı bölerek dene.')
+ $('importStatus').textContent=file.name+' · '+text.split(/\s+/).length+' kelime'
+ $('preview').textContent=text.slice(0,1400)+(text.length>1400?'…':'')
+ $('preview').hidden=$('useText').hidden=false
+ $('useText').onclick=()=>{if(selectText(text,file.name.replace(/\.[^.]+$/,'')))$('loadBox').close()}
+ }catch(err){if(job===loadJob)$('importStatus').textContent=/^(Bu |En fazla|Metin|Dosya|PDF |DOC |Word |Parola)/.test(err.message)?err.message:'Dosya okunamadı. Parolasız PDF, DOCX, DOC veya TXT seç.'}
+}
+
 
 </script></html>
 
