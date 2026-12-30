@@ -215,6 +215,27 @@ function change(n){speed=Math.max(1,Math.min(15,speed+n));document.querySelector
 document.querySelector('#minus').onclick=()=>change(-1)
 document.querySelector('#plus').onclick=()=>change(1)
 draw()
+;(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ if(reduce.matches||!window.IntersectionObserver||!Element.prototype.animate)return
+ const running=new Map()
+ const observer=new IntersectionObserver(entries=>{
+  if(reduce.matches)return
+  const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left)
+  visible.forEach(({target},i)=>{
+   observer.unobserve(target)
+   if(target.matches(':focus-within'))return
+   const distance=target.matches('.shot')?24:15
+   const animation=target.animate([{opacity:0,translate:'0 '+distance+'px'},{opacity:1,translate:'0 0'}],{duration:580,delay:Math.min(i,3)*65,easing:'cubic-bezier(.2,.75,.22,1)',fill:'backwards',id:'akis-reveal'})
+   running.set(target,animation)
+   animation.onfinish=animation.oncancel=()=>running.delete(target)
+  })
+ },{threshold:0})
+ document.querySelectorAll('#ekranlar .eyebrow,#ekranlar h2,.shot,#ozellikler h2,.grid article,#telefon>*,#rehber>div:first-child,#rehber details,footer').forEach(el=>observer.observe(el))
+ document.addEventListener('focusin',e=>{for(const [el,anim] of running)if(el.contains(e.target))anim.cancel()})
+ reduce.addEventListener('change',()=>{if(reduce.matches){observer.disconnect();for(const anim of running.values())anim.cancel()}})
+})()
 </script></html>
+
 
 
