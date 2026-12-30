@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Akış • Prompter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101214;color:#faf9f6;font:16px system-ui;color-scheme:dark;--lime:#c3f880}main{max-width:740px;margin:auto;padding: max(18px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;min-height:100dvh}header,footer,label,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}strong{font-size:26px;letter-spacing:-1px}i{display:inline-block;width:22px;height:19px;background:linear-gradient(var(--lime) 20%,transparent 20% 40%,var(--lime) 40% 60%,transparent 60% 80%,var(--lime) 80%);transform:skew(-18deg);margin-right:9px}small,footer{color:#acb2b4;font-size:13px}button,textarea{font:inherit;border:0;color:inherit}button{background:#282c30;border-radius:14px;padding:12px 15px;min-height:44px;font-weight:600;cursor:pointer;touch-action:manipulation}button:active{opacity:.7}button:disabled{opacity:.4}button[aria-pressed=true],.go{background:var(--lime);color:#131911}.go{font-size:18px;padding:17px}article{background:#1c1f22;border:1px solid #33373b;border-radius:20px;padding:6px 16px 14px;display:flex;flex:1;flex-direction:column}article button{background:none;color:var(--lime);padding:6px}textarea{background:none;width:100%;resize:none;flex:1;min-height:185px;line-height:1.6;font-size:19px;outline-color:var(--lime);margin:6px 0 14px}label{font-size:14px;font-weight:600}input[type=range]{min-width:0;flex:1;accent-color:var(--lime);height:32px}output{color:var(--lime);min-width:62px;text-align:right}section{position:fixed;inset:0;background:black;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}[hidden]{display:none!important}#screen{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:none;cursor:pointer}#script{white-space:pre-wrap;overflow-wrap:anywhere;font:bold 36px/1.35 Arial,sans-serif;padding:0 7%;will-change:transform}#screen:after{content:"";position:absolute;inset:0;background:linear-gradient(#000e,transparent 29%,transparent 73%,#000c)}#screen:before{content:"";position:absolute;top:32%;border:9px solid transparent;border-left:14px solid var(--lime);left:4px;z-index:2;transform:translateY(-50%)}nav{padding:6px 10px;justify-content:center;flex-wrap:wrap;gap:6px}nav button{padding:10px 12px;font-size:14px}#play{min-width:94px;padding:12px;font-size:16px}#seek{width:96%;margin:0 auto;flex:none;height:22px}#count{position:absolute;inset:0;background:#000b;text-align:center;align-content:center;font:bold 100px system-ui;color:var(--lime);z-index:3}#notice{font-size:13px;color:#ffcb94}
+textarea{font-size:21px;line-height:1.55;color:#fafafa}textarea::placeholder{color:#b5bbc0}label{font-size:16px}#script{font:600 40px/1.45 Arial,sans-serif;color:white;padding:0 6%}#screen:after{background:linear-gradient(#000d,transparent 24%,transparent 65%,#0009)}#screen:before{left:3px;border-left-width:11px}#guide{position:absolute;top:32%;transform:translateY(-50%);width:100%;height:1.45em;background:#c3f88012;border-block:1px solid #c3f88030;pointer-events:none}
+@media(max-width:370px){main{padding-inline:14px;gap:13px}label{font-size:14px}main button{padding-inline:10px}}
+</style>
+<main id="editor">
+<header><strong><i></i>Akış</strong><small>TELEPROMPTER</small></header>
+
+<article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
+<textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
+<footer><span id="stats"></span><span id="saved"></span></footer></article>
+<label>Hız<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label>
+<label>Yazı boyutu<input type="range" id="size" min="20" max="88" value="32"><output id="font"></output></label>
+<div class="row"><button id="mirror" aria-pressed="false">↔ Ayna</button><button id="delay" aria-pressed="true">3 sn geri sayım</button></div>
+<button class="go" id="openReader">Okuma ekranına geç →</button>
+</main>
+<section id="reader" hidden>
+<div id="screen"><div id="guide"></div><div id="script"></div><div id="count" hidden></div></div>
+<input type="range" id="seek" min="0" max="1000" value="0" aria-label="Metin konumu">
+<nav><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="play" class="go">Başlat</button><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button></nav>
+</section>
+<script>
+const $=id=>document.getElementById(id), d=$('draft'),s=$('speed'),z=$('size'),r=$('reader'),v=$('screen'),t=$('script'),p=$('play'),q=$('seek'),c=$('count')
+const on=id=>$(id).getAttribute('aria-pressed')==='true',set=(id,b)=>$(id).setAttribute('aria-pressed',b)
+try{let a=JSON.parse(localStorage.akis1);d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}catch{}
+function update(){
+let n=d.value.trim().split(/\s+/).filter(Boolean).length
+$('stats').textContent=n+' kelime';$('openReader').disabled=!n;$('sample').hidden=!!n
+$('rate').textContent=s.value+' px/sn';$('now').textContent=s.value;$('font').textContent=z.value+' px'
+try{localStorage.akis1=JSON.stringify({text:d.value,speed:s.value,size:z.value,m:on('mirror'),g:on('delay')});$('saved').textContent=n?'✓ Kaydedildi':''}catch{$('saved').textContent='Kaydedilemedi'}
+}
+for(let e of [d,s,z])e.oninput=update
+for(let id of ['mirror','delay'])$(id).onclick=()=>{set(id,!on(id));update()}
+$('sample').onclick=()=>{d.value='Merhaba, bugün size küçük bir hikâye anlatacağım.\n\nİlk kez kameranın karşısına geçtiğimde söyleyeceğim her şeyi ezberlemiştim. Kayıt tuşuna bastım ve ilk cümleyi unuttum.\n\nSonra derin bir nefes aldım. Karşımda bir arkadaşım varmış gibi konuşmaya başladım. İşte o anda her şey kolaylaştı.';update()}
+update()
+let pos=0,end=1,last=0,run=false,timer,frame,lock
+function paint(){pos=Math.max(0,Math.min(end,pos));t.style.transform='translateY('+(v.clientHeight*.32-z.value*.725-pos)+'px) scaleX('+(on('mirror')?-1:1)+')';q.value=1000*pos/end}
+function layout(){if(r.hidden)return;let ratio=pos/end;end=t.offsetHeight;pos=ratio*end;paint()}
+new ResizeObserver(layout).observe(v)
+async function awake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;if(r.hidden)lock.release()}}catch{}}
+$('openReader').onclick=()=>{t.textContent=d.value.trim();t.style.fontSize=$('guide').style.fontSize=z.value+'px';$('editor').hidden=true;r.hidden=false;pos=0;layout();awake();r.requestFullscreen?.().catch(()=>{})}
+function stop(){run=false;cancelAnimationFrame(frame);clearInterval(timer);c.hidden=true;p.textContent=pos>=end?'Tekrar':pos?'Devam':'Başlat'}
+function tick(time){pos+=Math.min(100,time-last)*s.value/1000;last=time;paint();if(pos>=end)stop();else frame=requestAnimationFrame(tick)}
+function start(){c.hidden=true;last=performance.now();frame=requestAnimationFrame(tick)}
+function toggle(){if(run)return stop();if(pos>=end){pos=0;paint()}run=true;p.textContent='Duraklat';awake()
+if(!pos&&on('delay')){let n=3;c.hidden=false;c.textContent=n;timer=setInterval(()=>{if(--n)c.textContent=n;else{clearInterval(timer);start()}},1000)}else start()}
+p.onclick=toggle
+$('reset').onclick=()=>{pos=0;stop();paint()}
+$('back').onclick=()=>{stop();lock?.release();if(document.fullscreenElement)document.exitFullscreen();r.hidden=true;$('editor').hidden=false}
+q.oninput=()=>{pos=q.value*end/1000;stop();paint()}
+function change(x){s.value=+s.value+x;update()}
+$('slower').onclick=()=>change(-5);$('faster').onclick=()=>change(5)
+let drag
+v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag={y:e.clientY,pos}}
+v.onpointermove=e=>{if(!drag)return;let delta=drag.y-e.clientY;if(Math.abs(delta)>6||drag.moved){drag.moved=true;pos=drag.pos+delta;paint();stop()}}
+v.onpointerup=()=>{if(drag&&!drag.moved)toggle();drag=null}
+v.onpointercancel=()=>drag=null
+document.onvisibilitychange=()=>{if(!r.hidden){if(document.hidden)stop();else awake()}}
+document.onkeydown=e=>{if(r.hidden)return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();change(e.key==='ArrowUp'?5:-5)}}
+</script></html>
+
+
+
