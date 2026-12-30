@@ -38,9 +38,26 @@ footer{color:#b8c2be}
 @media(max-width:360px){.actions .btn{font-size:13px}.bar #play{width:122px;font-size:13px}.bar{gap:3px}.demoTop{letter-spacing:0}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.hero{animation:arrive .45s ease-out}@keyframes arrive{from{opacity:.85;transform:translateY(8px)}}}
 </style>
-<header><a class="brand" href="#"><img src="../icon192.png" alt="">Akış</a><nav><a href="#ozellikler">Özellikler</a><a href="#rehber">Nasıl kullanılır?</a></nav><a class="btn" href="../">Uygulamayı aç ↗</a></header>
+<style>
+#ekranlar{border-top:1px solid #303637;padding:62px 0 74px}
+#ekranlar h2{margin:14px 0 36px}
+.shots{display:grid;grid-template-columns:1fr 2.12fr 1fr;gap:20px;align-items:center}
+.shots>div{display:grid;gap:16px;min-width:0}
+.shot{background:none;border-radius:0;padding:0;display:block;text-align:left;min-width:0;width:100%;color:#edf4ec}
+.shot img{display:block;width:100%;border-radius:22px;box-shadow:0 0 0 1px #41494a,0 10px 25px #0004}
+.shot span{display:flex;justify-content:space-between;align-items:center;padding:9px 3px 0;font-size:15px}
+.shot b{color:var(--lime);font-size:21px}
+#viewer{border:0;padding:0;background:transparent;max-width:96vw;max-height:96dvh;color:white}
+#viewer::backdrop{background:#080b0def}
+#viewer img{display:block;max-height:80dvh;max-width:94vw;border-radius:16px;margin:auto}
+#viewer form{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+#viewer button{padding:10px 16px;font-size:14px}
+@media(max-width:760px){.shots{grid-template-columns:1fr 1fr;gap:20px 14px}.shots>div{grid-column:1/-1;grid-row:1}.shot span{font-size:14px}.shot img{border-radius:14px}#ekranlar{padding:42px 0}#ekranlar h2{font-size:34px;margin-bottom:25px}}
+</style><header><a class="brand" href="#"><img src="../icon192.png" alt="">Akış</a><nav><a href="#ekranlar">Ekranlar</a><a href="#ozellikler">Özellikler</a><a href="#rehber">Nasıl kullanılır?</a></nav><a class="btn" href="../">Uygulamayı aç ↗</a></header>
 <main><div class="hero"><div><div class="eyebrow">Mobil teleprompter</div><h1>Gözün<br>kamerada.<br>Sözün <em>akışta.</em></h1><p>Telefonunu kameranın yanına yerleştir. Metnin senin hızında ilerlesin, sen anlatmaya odaklan.</p><div class="actions"><a class="btn" href="../">Uygulamayı aç ↗</a><a class="btn download" href="./Akis.apk" download="Akis.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>APK indir</a></div><small class="meta">APK · Android 8.0+ · 777 KB</small></div>
 <div class="demo" aria-label="Etkileşimli prompter demosu"><div class="demoTop">TELEPROMPTER DEMOSU <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h3l2-6 3 12 4-15 3 17 2-8h3"/></svg>Hızı dene</span></div><div class="phone"><div class="band"></div><div class="lines"><div id="text"></div></div></div><div class="bar"><button id="play">▶ Demoyu başlat</button><button id="minus" aria-label="Yavaşlat">−</button><output id="rate">1×</output><button id="plus" aria-label="Hızlandır">+</button></div></div></div>
+<section id="ekranlar"><div class="eyebrow">Uygulama ekranları</div><h2>Metinden çekime Akış.</h2><div class="shots"><button class="shot" data-name="Metin düzenleyici" aria-label="Metin düzenleyici görüntüsünü büyüt"><img loading="lazy" src="./editor.png" alt="Metin düzenleyici"><span>Metin düzenleyici <b>⤢</b></span></button><div><button class="shot" data-name="Yatay okuma" aria-label="Yatay okuma görüntüsünü büyüt"><img loading="lazy" src="./okuma.png" alt="Yatay okuma"><span>Yatay okuma <b>⤢</b></span></button><button class="shot" data-name="Yatay kumanda" aria-label="Yatay kumanda görüntüsünü büyüt"><img loading="lazy" src="./yatay-kumanda.png" alt="Yatay kumanda"><span>Yatay kumanda <b>⤢</b></span></button></div><button class="shot" data-name="Telefon kumandası" aria-label="Telefon kumandası görüntüsünü büyüt"><img loading="lazy" src="./kumanda.png" alt="Telefon kumandası"><span>Telefon kumandası <b>⤢</b></span></button></div></section>
+<dialog id="viewer"><form method="dialog"><strong id="caption"></strong><button>Kapat ✕</button></form><img alt=""></dialog>
 <div class="dark" id="ozellikler"><section><h2>Çekim senin kontrolünde.</h2><div class="grid">
 <article><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 19h18M9 12h12M3 10l3 2-3 2Z"/></svg>OKUMA</span><h3>Kendi ritminde oku</h3><p>Yazıyı büyüt, satır aralığını aç veya yeşil bandı takip et. Desteklenen cihazlarda sesle takip Türkçe konuşmana göre ilerler.</p></article>
 <article><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h10v18H4zM8 18h2M17 8q4 4 0 8M20 5q6 7 0 14"/></svg>KUMANDA</span><h3>İkinci telefonun kumandan</h3><p>QR kodla ya da dört haneli kodla bağlan. Yerinden kalkmadan duraklat, hızı değiştir veya beş saniye geri sar.</p></article>
@@ -53,6 +70,14 @@ footer{color:#b8c2be}
 <details><summary>Metinlerim nerede saklanıyor?</summary><p>Kütüphanen kullandığın cihazda ve tarayıcıda kalır. Tarayıcı verilerini silmeden önce metinlerini yedekle. Sesle takip açıksa tarayıcın sesi tanıma hizmetine gönderebilir.</p></details></div></section></main>
 <footer><a class="brand" href="#"><img src="../icon192.png" alt="">Akış</a><span>powered by <b>yselimygt</b></span></footer>
 <script>
+const viewer=document.querySelector('#viewer')
+for(const button of document.querySelectorAll('.shot'))button.onclick=()=>{
+ const photo=viewer.querySelector('img')
+ photo.src=button.querySelector('img').src
+ photo.alt=document.querySelector('#caption').textContent=button.dataset.name
+ viewer.showModal()
+}
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
 const lines=['Derin bir nefes al.','Kameraya bak.','Bugün sana bir hikâye','anlatmak istiyorum.','Her şey küçük bir','soruyla başladı.','Ya şimdi başlasam?','Hazırsan sıra sende.']
 const el=document.querySelector('#text'),btn=document.querySelector('#play')
 el.innerHTML=[...lines.slice(-3),...lines,...lines.slice(0,4)].join('<br>')
