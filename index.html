@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Akış • Prompter</title>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon192.png"><meta name="theme-color" content="#101214"><title>Akış • Prompter</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101214;color:#faf9f6;font:16px system-ui;color-scheme:dark;--lime:#c3f880}main{max-width:740px;margin:auto;padding: max(18px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;min-height:100dvh}header,footer,label,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}strong{font-size:26px;letter-spacing:-1px}i{display:inline-block;width:22px;height:19px;background:linear-gradient(var(--lime) 20%,transparent 20% 40%,var(--lime) 40% 60%,transparent 60% 80%,var(--lime) 80%);transform:skew(-18deg);margin-right:9px}small,footer{color:#acb2b4;font-size:13px}button,textarea{font:inherit;border:0;color:inherit}button{background:#282c30;border-radius:14px;padding:12px 15px;min-height:44px;font-weight:600;cursor:pointer;touch-action:manipulation}button:active{opacity:.7}button:disabled{opacity:.4}button[aria-pressed=true],.go{background:var(--lime);color:#131911}.go{font-size:18px;padding:17px}article{background:#1c1f22;border:1px solid #33373b;border-radius:20px;padding:6px 16px 14px;display:flex;flex:1;flex-direction:column}article button{background:none;color:var(--lime);padding:6px}textarea{background:none;width:100%;resize:none;flex:1;min-height:185px;line-height:1.6;font-size:19px;outline-color:var(--lime);margin:6px 0 14px}label{font-size:14px;font-weight:600}input[type=range]{min-width:0;flex:1;accent-color:var(--lime);height:32px}output{color:var(--lime);min-width:62px;text-align:right}section{position:fixed;inset:0;background:black;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}[hidden]{display:none!important}#screen{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:none;cursor:pointer}#script{white-space:pre-wrap;overflow-wrap:anywhere;font:bold 36px/1.35 Arial,sans-serif;padding:0 7%;will-change:transform}#screen:after{content:"";position:absolute;inset:0;background:linear-gradient(#000e,transparent 29%,transparent 73%,#000c)}#screen:before{content:"";position:absolute;top:32%;border:9px solid transparent;border-left:14px solid var(--lime);left:4px;z-index:2;transform:translateY(-50%)}nav{padding:6px 10px;justify-content:center;flex-wrap:wrap;gap:6px}nav button{padding:10px 12px;font-size:14px}#play{min-width:94px;padding:12px;font-size:16px}#seek{width:96%;margin:0 auto;flex:none;height:22px}#count{position:absolute;inset:0;background:#000b;text-align:center;align-content:center;font:bold 100px system-ui;color:var(--lime);z-index:3}#notice{font-size:13px;color:#ffcb94}
 textarea{font-size:21px;line-height:1.55;color:#fafafa}textarea::placeholder{color:#b5bbc0}label{font-size:16px}#script{font:600 40px/1.45 Arial,sans-serif;color:white;padding:0 6%}#screen:after{background:linear-gradient(#000d,transparent 24%,transparent 65%,#0009)}#screen:before{left:3px;border-left-width:11px}#guide{position:absolute;top:32%;transform:translateY(-50%);width:100%;height:1.45em;background:#c3f88012;border-block:1px solid #c3f88030;pointer-events:none}
@@ -60,27 +60,412 @@ textarea{font-size:21px;line-height:1.55;color:#fafafa}textarea::placeholder{col
 #reader.wide .spacing{margin-left:15px}
 #reader.wide nav{row-gap:1px}
 }
-</style><main id="editor">
-<header><strong><i></i>Akış</strong><small>TELEPROMPTER</small></header>
+</style><style>
+main{gap:14px}article{min-height:196px}textarea{min-height:103px}
+#options{background:#1c1f22;border-radius:18px;padding:12px;display:grid;gap:10px}
+#options button{flex:1;font-size:14px;padding-inline:5px}
+#options small{line-height:1.5}#widthCtl{width:50px}
+#remaining,#note{position:absolute;background:#101214eb;color:var(--lime);padding:6px 10px;border-radius:12px;pointer-events:none;font-size:13px;font-weight:600}
+#remaining{left:calc(8px + var(--side));top:max(8px,env(safe-area-inset-top));font-variant-numeric:tabular-nums}
+#note{top:16%;left:50%;transform:translateX(-50%);text-align:center;max-width:86%;width:max-content}
+#note:empty{display:none}.turned #remaining{top:6px}
+#reader.listening nav .cluster:first-of-type{display:none}
+#openReader{position:sticky;bottom:8px}#openReader:disabled{opacity:1;background:#384033;color:#bdc7b9}
+</style><style>
+#reader{background:var(--paper)!important}
+#screen:after{background:linear-gradient(transparent 78%,var(--paper))}
+#reader.fading #screen:after{background:linear-gradient(var(--paper),transparent 45%,transparent 78%,var(--paper));background:linear-gradient(var(--paper),color-mix(in srgb,var(--paper) 65%,transparent) 25%,transparent calc(50% - var(--half)),transparent 78%,var(--paper))}
+#guide{z-index:1}#screen:before{z-index:2}
+#look{display:grid;gap:10px}
+#look button,#tools button{font-size:14px;padding:9px}
+#tools button,#colors button{flex:1}
+#colors button{color:white;border:2px solid #454950}
+#colors button[aria-pressed=true]{border-color:var(--lime)}
+#pair.active{color:var(--lime)}
+dialog{max-width:min(390px,94vw);border:1px solid #454950;border-radius:24px;background:#181b1f;color:white;text-align:center;padding:18px}
+dialog::backdrop{background:#000b}dialog h2{margin:4px}dialog p{font-size:15px;line-height:1.5;white-space:pre-line}
+#qr img{width:min(240px,62vw);border-radius:14px;margin-bottom:12px}
+dialog button{margin:4px;font-size:14px}
+#panel{display:grid;padding:0;gap:16px;border:0}
+#panel button{min-width:68px;min-height:58px;font-size:18px}
+#panel:disabled{opacity:.45}
+#remote{max-width:490px;text-align:center}#status,a{color:var(--lime)}
+#remotePlay{font-size:24px!important;min-height:86px!important}
+#panel .row:nth-child(2) button{flex:1}
+</style>
+<style>
+body{background:#0e1012;--lime:#bded84;--line:#303438;--surface:#191c1f;--muted:#a4abb1;font-family:"Segoe UI",system-ui,sans-serif}
+#editor{max-width:700px;gap:14px;padding-inline:16px;min-height:100svh}
+header{min-height:46px;gap:6px}header strong{display:flex;align-items:center;font-size:28px;letter-spacing:-1.4px}header small{font-size:11px;letter-spacing:1px}
+main button,summary{transition:border-color .15s;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+main button{border-radius:12px}
+#tools{gap:7px}#tools button{display:flex;gap:7px;align-items:center;justify-content:center;font-weight:550;white-space:nowrap;background:#1c2023;border:1px solid var(--line);padding:10px 13px}
+svg{vertical-align:middle;flex:none}#tools svg{color:var(--lime)}
+article,#controls,details{background:var(--surface);border:1px solid var(--line);border-radius:19px}
+article{min-height:215px;padding:0 17px 13px}
+article .row{border-bottom:1px solid var(--line);min-height:55px}
+article b{font-size:16px;letter-spacing:-.25px}#sample{font-size:14px;padding:0}
+#draft{font-size:18px;line-height:1.6;min-height:105px;margin:12px 0;padding:0;outline:none}
+#draft::placeholder{color:#92999f}
+article:focus-within{border-color:#85a966}
+footer{padding-top:10px;border-top:1px solid var(--line);font-size:12px}#saved{color:#b3c9a2}
+aside{display:flex;flex-direction:column;gap:13px}
+#controls{padding:13px 16px;display:grid;gap:12px}
+#controls label,#options label{font-size:15px;font-weight:550;gap:8px}
+#controls output,#options output{font-variant-numeric:tabular-nums;min-width:49px;font-size:14px}
+#presets{margin:8px 0 0;background:#101214;border-radius:13px;padding:4px;gap:3px}
+#presets button{min-height:38px;font-size:14px;font-weight:550;padding:6px;border-radius:10px;color:#bfc5ca;background:transparent}
+#presets button[aria-pressed=true]{background:#34412a;color:#cbf6a0}
+#controls>label{padding-top:10px;border-top:1px solid var(--line)}
+main input[type=range]{margin:0;cursor:pointer;appearance:none;background:transparent;height:34px}
+main input::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--lime) var(--pct),#444a50 var(--pct));border-radius:6px}
+main input::-webkit-slider-thumb{appearance:none;height:19px;width:19px;border-radius:50%;background:var(--lime);margin-top:-7px;box-shadow:0 1px 5px #0006}
+summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;font-weight:600;padding:15px 16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'';border-right:2px solid #b8bdc0;border-bottom:2px solid #b8bdc0;width:7px;height:7px;transform:rotate(45deg);margin:-4px 4px 0 auto}
+details[open] summary:after{transform:rotate(225deg);margin-top:5px}
+details[open] summary{border-bottom:1px solid var(--line)}
+#options,#look,.toggles{background:transparent;padding:12px 14px}
+#options{border-block:1px solid var(--line);border-radius:0}
+details .row{gap:6px}#look b{font-size:15px}
+.toggles button,#options button,#fade{flex:1;font-size:14px;padding:7px 4px}
+#fade{flex:none}
+details button[aria-pressed=true]{background:#34412a;color:#cbf6a0}
+details button[aria-pressed=true]:not([data-bg]):before{content:'✓ ';font-weight:700}
+#action{position:sticky;bottom:0;z-index:3;padding:5px 0 max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0e1012 25%)}
+#openReader{position:static;width:100%;border-radius:15px;display:flex;justify-content:center;align-items:center;gap:12px;font-weight:700;font-size:17px;min-height:56px}
+#openReader:disabled{background:#314029;color:#b8cdaa}
+#editor{padding-bottom:0}
+#remote{gap:18px}#status{margin:6px 0;font-size:16px;font-weight:600}
+#panel{gap:12px}#panel .row:nth-child(n+3){background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:7px}
+#panel .row:nth-child(n+3) button{color:var(--lime);font-size:21px}
+#panel b{font-size:15px;font-variant-numeric:tabular-nums}
+#remotePlay{border-radius:22px}#remote a{color:#bbc1c5}
+#dock{background:#0e1012f5}#reader nav button{border-radius:11px}
+@media(max-width:599px){#install span,header small.version{display:none}#tools #install{padding:10px;width:44px}#tools #pair{font-size:13px;padding:9px}#editor{gap:12px;padding-top:max(12px,env(safe-area-inset-top))}}
+@media(max-width:370px){#editor{padding-inline:10px}#controls{padding:10px 12px}header strong{font-size:24px}#options button,.toggles button,#colors button{font-size:12px}}
+@media(min-width:940px){
+#editor{max-width:1220px;display:grid;grid-template-columns:minmax(0,1fr) 392px;grid-template-rows:auto 1fr;align-items:start;gap:26px;padding:32px 40px}
+#editor header{grid-column:1/-1;padding-bottom:21px;border-bottom:1px solid var(--line)}
+header small.version{margin-right:auto;margin-left:12px;color:#a5aaad;letter-spacing:1.6px}
+article{position:sticky;top:22px;height:calc(100dvh - 164px);min-height:438px;padding:0 26px 20px}
+article .row{min-height:72px}article b{font-size:20px}#draft{font-size:22px;line-height:1.7;margin:20px 0}
+#controls{padding:20px;gap:20px}#controls>label{padding-top:18px}aside{gap:16px}
+#action{position:static;background:none}#editor header strong{font-size:32px}
+}
+@media(hover:hover){button:not(:disabled):hover,summary:hover{filter:brightness(1.15)}}
+</style>
+<style>@media(min-width:940px){#editor{grid-template-rows:auto auto 1fr;row-gap:18px}article{grid-row:2/4}#action{grid-column:2;position:sticky;bottom:0;align-self:start;background:#0e1012}}</style><style>
+.signature{display:block;text-align:center;margin-top:7px;font:11px system-ui;color:#989fa5;letter-spacing:.3px}
+.signature b{font-weight:600;color:#bec6cb}
+#tools #scan,#tools #install,#tools #pair{flex:0 0 auto}#tools #scan{min-width:44px;padding:10px}
+@media(max-width:620px){#scan span{display:none}#tools{gap:5px}#tools #pair{padding:8px}}
+@media(min-width:390px) and (max-width:620px){#tools #scan span{display:inline;font-size:12px}#tools #scan{padding:6px;gap:4px}#tools #pair{padding:6px;font-size:12px}#pairText{max-width:90px;white-space:normal}}@media(max-width:389px){#tools #pair svg{display:none}#tools #pair{font-size:12px;padding:6px}#pairText{white-space:normal;max-width:94px}}
+#camera{width:min(300px,76vw);aspect-ratio:1;object-fit:cover;border-radius:18px;background:#111}
+#scanner small{display:block;margin:12px 0;line-height:1.5}
+#scanner{max-height:92dvh}
+#scanNote{min-height:2.8em}
+#reader.wide #dock{display:block;padding:0 6px max(6px,var(--bottom));background:#101317fa;border-radius:18px 18px 0 0}
+#reader.wide #seek{display:block;position:static;width:calc(100% - 20px);height:24px;margin:auto;cursor:pointer}
+#reader.wide #dock nav{gap:8px;display:flex;padding:0;justify-content:center;flex-wrap:nowrap}
+#reader.wide #dock nav:before{display:none}
+#reader.wide #dock nav button{height:48px;min-width:44px;font-size:19px;font-weight:600;padding:0 8px;border-radius:13px;display:grid;place-items:center;background:#292e34}
+#reader.wide #dock #play{background:var(--lime);font-size:15px;min-width:96px;flex:1;max-width:146px}
+#reader.wide #dock #back{font-size:13px}
+#reader.wide #dock button:active{background:#435734;color:#dbffb1}
+#reader.wide .cluster{border-radius:15px;background:#1b2025;padding:2px;gap:0;flex:1;justify-content:space-between;max-width:196px;margin:0}
+#reader.wide nav .cluster small,#reader.wide nav .spacing span{font:600 15px/1.15 system-ui;color:var(--lime);width:auto;min-width:51px;text-align:center;font-variant-numeric:tabular-nums}
+#reader.wide .spacing b{color:var(--lime)}
+#reader.wide #now:before,#reader.wide #typeNow:before,#reader.wide .spacing em{display:block;color:#c2c9cf;font:500 11px/1.5 system-ui}
+#reader.wide #now:before{content:"Hız"}
+#reader.wide #typeNow:before{content:"Yazı"}
+#reader.wide #smaller{margin:0}
+#reader.wide #dock #smaller,#reader.wide #dock #larger{font-size:16px}
+#reader.wide #dock #reset{font-size:25px}
+#reader:not(.wide) #jump{display:none}
+#reader.wide #dock #jump{font-size:15px}
+#reader.wide #dock #jump svg{width:25px;height:25px}
+#reader.wide #dock .transport{display:flex;align-items:center;gap:6px}
+.transport{display:contents}
+@container(max-width:755px){
+#reader.wide #dock nav{gap:4px}
+#reader.wide #dock nav button{padding-inline:4px}
+#reader.wide #dock #play{min-width:83px}
+#reader.wide #dock #back{font-size:12px}
+}
+@container(max-width:690px){
+#reader.wide #dock nav{flex-wrap:wrap}
+#reader.wide #dock .transport{width:100%;justify-content:center}
+#reader.wide #dock nav button{height:44px}
+#reader.wide .cluster{max-width:210px}
+#reader.wide #dock #play{max-width:200px}
+}
+@container(max-width:440px){
+#reader.wide #dock nav .cluster{max-width:none}
+#reader.wide #dock nav .cluster button{min-width:35px}
+#reader.wide nav .cluster small,#reader.wide nav .spacing span{min-width:42px;font-size:13px}
+}
+</style>
 
+<style>
+#remote{max-width:540px;gap:clamp(8px,1.8svh,18px);padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));min-height:100svh;justify-content:center}
+#remote header{min-height:38px}#remote header small{color:#b7bfc6;letter-spacing:1.8px}
+#remote #status{font-size:14px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.4}
+#status:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%;flex:none}
+#meter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:0 5px;font-variant-numeric:tabular-nums}
+#meter #remainingRemote{font-size:18px;font-weight:650}
+#track{width:100%;height:5px;background:#30363a;border-radius:10px;overflow:hidden}
+#progressRemote{width:100%;height:100%;background:var(--lime);transform-origin:left;transform:scaleX(0)}
+#panel{padding:0;margin:0;border:none;min-width:0;gap:clamp(8px,1.45svh,16px);width:100%;grid-template-columns:minmax(0,1fr)}
+#panel .adjust{display:grid;grid-template-columns:27% 1fr 27%;gap:4px;align-items:center;background:#191d20;border:1px solid #30353a;padding:6px;border-radius:22px}
+#panel .adjust button{font-size:32px;min-width:0;height:clamp(60px,9.5svh,92px);padding:0;border-radius:16px;background:#30363b;color:#d1f8aa;display:grid;place-items:center}
+#panel .adjust button svg{width:32px;height:32px}
+#panel .adjust span{display:grid;gap:2px;place-items:center}
+#panel .adjust small{font-size:14px;font-weight:500;color:#b6bec5}
+#panel .adjust b{font-size:clamp(20px,6vw,26px);line-height:1.25;font-weight:650;font-variant-numeric:tabular-nums}
+#panel .jumps{display:grid;grid-template-columns:1.12fr 1fr;gap:10px}
+#panel .jumps button,#remotePlay{display:flex;justify-content:center;align-items:center;gap:10px;min-width:0}
+#panel .jumps button{background:#252a2f;padding:0 4px;font-size:16px;min-height:clamp(56px,8svh,78px);border-radius:17px}
+#panel .jumps svg{color:#c0c9d0}
+#panel #remotePlay{font-size:clamp(24px,6.5vw,32px)!important;min-height:clamp(78px,12svh,118px)!important;letter-spacing:-.6px}
+#remotePlay:before{content:"";width:22px;height:24px;background:currentColor;clip-path:polygon(7% 0,100% 50%,7% 100%)}
+#remotePlay.running:before{clip-path:polygon(0 0,36% 0,36% 100%,0 100%,0 0,64% 0,100% 0,100% 100%,64% 100%,64% 0)}
+#remotePlay.running{background:#ffe1a5}
+#remote footer{padding:0 4px;border:0;gap:6px}#remote footer a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px}#remote .signature{margin:0}
+#remote button:active:not(:disabled){background:#3e5343;color:white;opacity:1}
+#remote #remotePlay:active{background:#dcffb9;color:#182116}
+@media(max-width:355px){#remote{padding-inline:10px}#panel .jumps button{font-size:14px;gap:6px}#panel .adjust small{font-size:13px}}
+@media(orientation:landscape) and (max-height:560px) and (min-width:520px){
+#remote{max-width:920px;padding:6px max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));gap:6px}
+#remote header{display:none}#meter{gap:5px}#remote #remainingRemote{font-size:15px}
+#panel{grid-template-columns:1.32fr 1fr;grid-template-rows:repeat(3,1fr);gap:6px 12px}
+#panel .adjust{grid-column:1;padding:4px;border-radius:15px}#panel .adjust button{min-height:44px;height:clamp(46px,18svh,76px);border-radius:12px}
+#panel .adjust b{font-size:19px}#panel .adjust small{font-size:12px}
+#panel .jumps{grid-column:2;grid-row:1;gap:4px}#panel .jumps button{font-size:14px;gap:3px;min-height:44px}
+#panel #remotePlay{grid-row:2/4;grid-column:2}
+#remote footer a{min-height:31px}
+}
+@media(prefers-reduced-motion:no-preference){
+@keyframes enterSoft{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes dimSoft{from{opacity:0}to{opacity:1}}
+@keyframes valueSoft{0%{color:var(--lime);transform:scale(1.04)}100%{color:inherit;transform:scale(1)}}
+main:not([hidden]),dialog[open],details[open]>:not(summary),#note:not(:empty),#qr img{animation:enterSoft .2s ease-out}
+#dock:not([hidden]),dialog[open]::backdrop,#reader:not([hidden]),#count:not([hidden]){animation:dimSoft .16s ease-out}
+button,summary{transition:transform .13s ease-out,background-color .18s,color .18s,border-color .16s}
+button:active:not(:disabled){transform:scale(.96)}
+#remotePlay:before{transition:clip-path .17s ease}
+#progressRemote{transition:transform .45s linear}
+summary:after{transition:transform .18s ease}
+article,#panel{transition:border-color .18s,opacity .2s}
+.adjust b.changed{animation:valueSoft .22s ease-out}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+<style>
+#sheet{width:min(398px,94vw);max-height:94dvh;padding:18px 14px}
+#sheet h2,#joinBox h2{font-size:21px}
+#sheet #info{margin:10px auto;color:#d0d4d7;font-size:14px}
+#sheet #qr img{width:min(202px,48vw,29dvh);margin:4px auto}
+#pinOut{display:block;font:700 38px/1.25 system-ui;letter-spacing:10px;text-indent:10px;color:var(--lime);margin:2px auto}
+#methods{border-top:1px solid #383d40;margin-top:10px;padding-top:10px}
+#methods small{display:block;margin-bottom:4px}
+#methods button,#joinBox .go,#approval .go{font-size:15px;padding:12px 16px}
+#methods button{color:var(--lime);background:#2a3627}
+#sheet button{margin:3px;padding:9px 11px}
+#sheet #disconnect{color:#fcc4b8}
+#joinBox{width:min(354px,92vw)}
+#pinField{font:650 34px system-ui;letter-spacing:10px;text-indent:10px;text-align:center;background:#101214;color:var(--lime);width:100%;border-radius:14px;border:1px solid #606b60;min-height:70px;margin:0 0 10px}
+#pinField:focus{outline:2px solid var(--lime)}
+#approval{max-width:min(360px,94vw)}
+#confirmTag{display:block;font-size:36px;color:var(--lime);letter-spacing:5px}
+</style>
+<dialog id="joinBox"><form id="pinForm"><h2>Kodla bağlan</h2><p>İlk telefonda “Telefon bağla”ya dokun. Ekrandaki dört rakamı buraya gir.</p><input aria-label="4 haneli kod" id="pinField" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" autocomplete="off" required><button type="button" id="cancelPin">Vazgeç</button><button type="submit" id="sendPin" class="go">Bağlan</button></form></dialog>
+<dialog id="approval"><h2>Kumanda isteği</h2><p>İkinci telefonda da bu sayı görünüyorsa onayla.</p><b id="confirmTag"></b><button id="decline">Reddet</button><button class="go" id="accept">Onayla</button></dialog>
+<main id="editor">
+<header><strong><i></i>Akış</strong><small class="version">TELEPROMPTER</small><div class="row" id="tools"><button id="pair"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="18" rx="2"/><path d="M8 18h1m8-10q4 4 0 8m3-11q6 7 0 14"/></svg><span id="pairText">Telefon bağla</span></button><button id="scan" aria-label="QR okut" title="QR okut"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M6 12h12"/><path d="M7 7h3v2H7zM14 7h3v2h-3zM7 15h3v2H7zM14 15v2h3"/></svg><span>QR okut</span></button><button id="install" aria-label="Ana ekrana ekle" title="Ana ekrana ekle"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Ana ekrana ekle</span></button></div></header>
+<dialog id="sheet"><h2 id="heading"></h2><p id="info"></p><b id="pinOut" hidden></b><div id="qr"></div><button id="copyLink" hidden>Bağlantıyı kopyala</button> <button id="disconnect" hidden>Bağlantıyı kes</button> <button id="closeSheet">Kapat</button><div id="methods" hidden><small>Bu telefonu kumanda olarak kullan</small><button id="enterCode">Kod gir</button><button id="scanAlso">QR okut</button></div></dialog>
 <article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
 <textarea id="draft" placeholder="Metnini buraya yaz veya yapıştır…" aria-label="Konuşma metni"></textarea>
 <footer><span id="stats"></span><span id="saved"></span></footer></article>
-<div><label>Okuma hızı<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
+<aside><div id="controls"><div><label>Okuma hızı<input type="range" id="speed" min="5" max="150" value="35"><output id="rate"></output></label><div id="presets"><button data-speed="21">Yavaş</button><button data-speed="35">Normal</button><button data-speed="49">Hızlı</button></div></div>
 <label>Yazı boyutu<input type="range" id="size" min="20" max="88" value="32"><output id="font"></output></label>
-<div class="row"><button id="mirror" aria-pressed="false">↔ Ayna</button><button id="delay" aria-pressed="true">3 sn geri sayım</button></div>
-<button class="go" id="openReader">Okuma ekranına geç →</button>
+</div><details id="more"><summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Okuma ayarları</summary><div id="look"><div class="row"><b>Okuma ekranı</b><button id="fade" aria-pressed="true">Satırları soldur</button></div>
+<div class="row" id="colors"><button data-bg="#000000">Siyah</button><button data-bg="#0c1b34">Lacivert</button><button data-bg="#292c31">Koyu gri</button></div></div>
+<div id="options">
+<label>Metin genişliği<input type="range" id="widthCtl" min="45" max="100" value="88"><output id="widthNow"></output></label>
+<div class="row"><button id="voice" aria-pressed="false">Sesle takip</button><button id="natural" aria-pressed="true">Doğal akış</button></div>
+<small id="hint"></small>
+<small>5 saniye geri sarmak için okuma ekranına çift dokun.</small>
+</div><div class="row toggles"><button id="mirror" aria-pressed="false">↔ Ayna</button><button id="delay" aria-pressed="true">3 sn geri sayım</button></div>
+</details></aside><div id="action"><button class="go" id="openReader"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M6 3L21 12 6 21Z"/></svg>Okuma ekranına geç</button><small class="signature">powered by <b>yselimygt</b></small></div>
 </main>
+<dialog id="scanner"><h2>QR okut</h2><video id="camera" muted playsinline autoplay hidden></video><small id="scanNote" role="status"></small><input type="file" id="qrFile" accept="image/*" hidden><button id="chooseQr">Görsel seç</button><button id="retryCamera">Kamerayı aç</button><button id="scanCode">Kod gir</button><button id="cancelScan">Kapat</button></dialog><main id="remote" hidden><header><strong><i></i>Akış</strong><small>KUMANDA</small></header>
+<div id="meter"><p id="status" role="status">Bağlanıyor…</p><span id="remainingRemote"></span><div id="track"><div id="progressRemote"></div></div></div>
+<fieldset id="panel" disabled>
+<div class="adjust"><button data-cmd="slower" aria-label="Hız azalt"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><span><small>Hız</small><b id="remoteRate">—</b></span><button data-cmd="faster" aria-label="Hız artır"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div class="adjust"><button data-cmd="smaller" aria-label="Yazı boyutu azalt"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><span><small>Yazı boyutu</small><b id="remoteSize">—</b></span><button data-cmd="larger" aria-label="Yazı boyutu artır"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div class="adjust"><button data-cmd="tighter" aria-label="Satır aralığı azalt"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><span><small>Satır aralığı</small><b id="remoteGap">—</b></span><button data-cmd="looser" aria-label="Satır aralığı artır"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div class="jumps"><button data-cmd="rewind"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3m0 5h5M3 8a9 9 0 1 1 0 8"/></svg>5 sn geri</button><button data-cmd="reset"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>Başa sar</button></div>
+<button class="go" data-cmd="play" id="remotePlay">Başlat</button></fieldset><button id="anotherPin" hidden>Başka kod gir</button><button id="retry">Yeniden bağlan</button><footer><a href="./">← Prompter’a dön</a><small class="signature">powered by <b>yselimygt</b></small></footer></main>
 <section id="reader" hidden>
 <div id="screen"><div id="guide"></div><div id="script"></div><div id="count" hidden></div></div>
-<button id="rotate">↻ Yatay</button><div id="dock"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Metin konumu">
-<nav><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="play" class="go">Başlat</button><span class="cluster"><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button></span><span class="cluster typeControl"><button class="typeControl" id="smaller" aria-label="Yazıyı küçült">A−</button><small class="typeControl" id="typeNow"></small><button class="typeControl" id="larger" aria-label="Yazıyı büyüt">A+</button></span><span class="cluster typeControl spacing"><button id="tighter" aria-label="Satır aralığını azalt">−</button><span>Satır aralığı<b id="gapNow"></b></span><button id="looser" aria-label="Satır aralığını artır">+</button></span></nav></div>
+<span id="remaining"></span><span role="status" id="note"></span><button id="rotate">↻ Yatay</button><div id="dock"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Metin konumu">
+<nav><div class="transport"><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="jump" aria-label="5 saniye geri sar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a9 9 0 1 1 0 8M4 3v5h5"/><path d="M14 8h-4v4h2a2 2 0 1 1-2 3"/></svg></button><button id="play" class="go">Başlat</button></div><span class="cluster"><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button></span><span class="cluster typeControl"><button class="typeControl" id="smaller" aria-label="Yazıyı küçült">A−</button><small class="typeControl" id="typeNow"></small><button class="typeControl" id="larger" aria-label="Yazıyı büyüt">A+</button></span><span class="cluster typeControl spacing"><button id="tighter" aria-label="Satır aralığını azalt">−</button><span><em>Aralık</em><b id="gapNow"></b></span><button id="looser" aria-label="Satır aralığını artır">+</button></span></nav></div>
 </section>
-<script>
+<script src="./peer.js"></script><script src="./qr.js"></script><script src="./scan.js"></script><script>
 const $=id=>document.getElementById(id), d=$('draft'),s=$('speed'),z=$('size'),r=$('reader'),v=$('screen'),t=$('script'),p=$('play'),q=$('seek'),c=$('count')
 const on=id=>$(id).getAttribute('aria-pressed')==='true',set=(id,b)=>$(id).setAttribute('aria-pressed',b)
-let spacing=145;try{let a=JSON.parse(localStorage.akis1);if(a.spacing>=110&&a.spacing<=220)spacing=a.spacing;d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}catch{}
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+const widthCtl=$('widthCtl'),note=$('note')
+let words=[],clockMap=[],cursor=0,goal=0,engine=null,voiceMode=false,historyLog=[],started=0,toastTimer
+const lineH=()=>Number(z.value)*spacing/100
+const normalize=w=>w.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ı','i')
+const tokens=text=>Array.from(text.matchAll(/[\p{L}\p{N}]+/gu))
+function toast(message){
+note.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>note.textContent='',3200)
+}
+function indexText(){
+ const node=t.firstChild,range=document.createRange(),box=t.getBoundingClientRect(),turned=r.classList.contains('turned'),h=lineH()
+ words=tokens(node.data).map(m=>{
+ range.setStart(node,m.index);range.setEnd(node,m.index+1)
+ const b=range.getBoundingClientRect()
+ const y=turned?box.right-b.right+b.width/2:b.top-box.top+b.height/2
+ return {text:normalize(m[0]),row:Math.max(0,Math.floor(y/h)),i:m.index,len:m[0].length}
+ })
+ const n=Math.max(1,Math.round(end/h)),weights=Array(n).fill(1)
+ if(on('natural'))words.forEach((w,i)=>{
+ const tail=node.data.slice(w.i+w.len,words[i+1]?.i)
+ if(w.row<n)weights[w.row]+= /[.!?…]/.test(tail)?.38:/[,;:]/.test(tail)?.18:0
+ })
+ clockMap=[0]
+ for(let weight of weights)clockMap.push(clockMap.at(-1)+weight*end/n)
+ if(engine)goal=cursor>=words.length?end:words[cursor].row*h
+}
+function mapped(y){
+ const n=clockMap.length-1,x=Math.max(0,Math.min(n,y/end*n)),i=Math.min(n-1,Math.floor(x))
+ return clockMap[i]+(x-i)*(clockMap[i+1]-clockMap[i])
+}
+function locationAt(x){
+ let lo=0,hi=clockMap.length-1
+ while(hi-lo>1){let m=(lo+hi)>>1;if(clockMap[m]<=x)lo=m;else hi=m}
+ return end/(clockMap.length-1)*(lo+(x-clockMap[lo])/(clockMap[hi]-clockMap[lo]))
+}
+function remaining(){
+ if(clockMap.length<2)return
+ let seconds=Math.ceil(Math.max(0,voiceMode?(words.length-cursor)*60/130:(clockMap.at(-1)-mapped(pos))/s.value))
+ let label=(voiceMode?'Ses · ≈ ':'Kalan ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+ if($('remaining').textContent!==label)$('remaining').textContent=label
+}
+function heard(list,from){
+ let next=from
+ for(let i=0;i<list.length;i++){
+ let best=-1,high=0
+ for(let j=next;j<Math.min(words.length,next+14);j++){
+ if(words[j].text!==list[i])continue
+ let score=1
+ while(score<5&&list[i+score]&&words[j+score]?.text===list[i+score])score++
+ if(score>high&&(j-next<3||score>=2)){best=j;high=score}
+ }
+ if(best>=0)next=best+1
+ }
+ return next
+}
+function silence(){
+ const old=engine;engine=null
+ if(old)try{old.abort()}catch{}
+}
+function listen(){
+ silence()
+ let rec,base=cursor,previous=-1
+ try{
+ rec=new Speech();engine=rec
+ rec.lang='tr-TR';rec.continuous=true;rec.interimResults=true
+ rec.onresult=e=>{
+ if(engine!==rec)return
+ for(let i=e.resultIndex;i<e.results.length;i++){
+ if(i!==previous){base=cursor;previous=i}
+ const result=e.results[i],next=heard(tokens(result[0].transcript).map(m=>normalize(m[0])),base)
+ if(next>cursor){
+ cursor=next;goal=cursor>=words.length?end:words[cursor].row*lineH()
+ historyLog.push([performance.now(),cursor])
+ }
+ }
+ }
+ rec.onerror=e=>{
+ if(engine!==rec||e.error==='no-speech')return
+ fallback(e.error==='not-allowed'?'Mikrofon izni verilmedi':'Ses tanıma kullanılamıyor')
+ }
+ rec.onend=()=>{if(engine===rec&&run&&cursor<words.length)setTimeout(()=>{if(engine===rec&&run&&cursor<words.length)listen()},400)}
+ rec.start()
+ }catch{fallback('Ses tanıma başlatılamadı')}
+}
+function fallback(reason){
+ silence();voiceMode=false;set('voice',false);update();stop();remaining();toast(reason+'. Normal mod için Başlat’a dokun.')
+}
+function rewind(){
+ if(!c.hidden)return
+ if(voiceMode){
+ let point=historyLog.filter(x=>x[0]<=performance.now()-5000).at(-1)
+ cursor=point?point[1]:Math.max(0,cursor-11)
+ pos=goal=words[cursor]?.row*lineH()||0;historyLog=[]
+ if(run)listen()
+ }else pos=locationAt(Math.max(0,mapped(pos)-5*s.value))
+ paint();if(!run)stop()
+ toast('↶ 5 sn')
+}
+function tick(time){
+ const dt=Math.max(0,Math.min(100,time-last))/1000;last=time
+ if(voiceMode)pos+=Math.sign(goal-pos)*Math.min(Math.abs(goal-pos),dt*Math.max(150,Math.abs(goal-pos)*5))
+ else pos=locationAt(mapped(pos)+dt*s.value)
+ paint();if(pos>=end-.01){pos=end;paint();stop()}else frame=requestAnimationFrame(tick)
+}
+function start(){
+ c.hidden=true;syncDock();last=performance.now()
+ voiceMode=on('voice')&&!!Speech&&words.length>0
+ if(voiceMode){
+ cursor=words.findIndex(w=>w.row>=Math.round(pos/lineH()))
+ if(cursor<0)cursor=words.length-1
+ goal=pos;historyLog=[[last,cursor]];listen()
+ }
+ if(run)frame=requestAnimationFrame(tick)
+}
+
+let paper='#000000'
+for(let btn of document.querySelectorAll('[data-bg]')){btn.style.background=btn.dataset.bg;btn.onclick=()=>{paper=btn.dataset.bg;update()}}
+const basePath=new URL('./',location.href).pathname
+let spacing=145
+try{
+ const old=['akis3','akis2','akis1'].map(k=>{try{return JSON.parse(localStorage[k])}catch{return null}}).filter(x=>x&&typeof x.text==='string')
+ const a=localStorage.akis?JSON.parse(localStorage.akis):old.find(x=>x.text.trim())||old[0]
+ const saved=[...new Set(old.map(x=>x.text).filter(x=>x.trim()))]
+ if(saved.length>1||saved.some(text=>text!==a?.text)){
+ const history=document.createElement('details'),title=document.createElement('summary')
+ title.textContent='Önceki metinler';history.append(title)
+ for(const text of saved){
+ const btn=document.createElement('button')
+ btn.style.cssText='display:block;width:calc(100% - 24px);margin:10px 12px;text-align:left;overflow-wrap:anywhere'
+ btn.textContent=text.slice(0,56)+(text.length>56?'…':'')
+ btn.onclick=()=>{if(d.value.trim()&&d.value!==text&&!confirm('Düzenleyicideki metin değiştirilsin mi?'))return;d.value=text;update();history.open=false;d.focus()}
+ history.append(btn)
+ }
+ $('more').after(history)
+ }
+ if(a){paper=a.paper||paper;set('fade',a.fade!==false);widthCtl.value=a.width||88;set("natural",a.natural!==false);if(a.spacing>=110&&a.spacing<=220)spacing=a.spacing;d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}}catch{}
 function update(){
+for(const slider of [s,z,widthCtl])slider.style.setProperty('--pct',100*(slider.value-slider.min)/(slider.max-slider.min)+'%')
+
+r.style.setProperty('--paper',paper);r.classList.toggle('fading',on('fade'))
+r.style.setProperty('--half',Math.min(64,z.value*spacing/200)+'px')
+for(let btn of document.querySelectorAll('[data-bg]'))btn.setAttribute('aria-pressed',btn.dataset.bg===paper)
+
+$('widthNow').textContent='%'+widthCtl.value
+t.style.paddingInline=(100-widthCtl.value)/2+'%'
+$('voice').disabled=!Speech
+$('natural').disabled=on('voice')
+r.classList.toggle('listening',on('voice'))
+$('hint').textContent=on('voice')?'Türkçe takip açık. Başlatınca mikrofon kullanılır. Tarayıcı sesi tanıma hizmetine gönderebilir. Süre tahminidir.':(Speech?'':'Bu tarayıcı ses takibini desteklemiyor. ')+(on('natural')?'Doğal akış virgüllerde ve cümle sonlarında yavaşlar.':'Metin sabit hızla ilerler.')
+
 t.style.lineHeight=spacing/100
 $('guide').style.height=spacing/100+'em'
 $('gapNow').textContent=(spacing/100).toFixed(2).replace('.',',')
@@ -92,19 +477,19 @@ $('rate').textContent=factor;$('now').textContent=factor
 s.setAttribute('aria-valuetext',factor+' normal hız')
 for(const btn of document.querySelectorAll('[data-speed]'))btn.setAttribute('aria-pressed',btn.dataset.speed===s.value)
 $('font').textContent=z.value+' px'
-try{localStorage.akis1=JSON.stringify({spacing,text:d.value,speed:s.value,size:z.value,m:on('mirror'),g:on('delay')});$('saved').textContent=n?'✓ Kaydedildi':''}catch{$('saved').textContent='Kaydedilemedi'}
+try{localStorage.akis=JSON.stringify({paper,fade:on('fade'),width:widthCtl.value,natural:on('natural'),spacing,text:d.value,speed:s.value,size:z.value,m:on('mirror'),g:on('delay')});$('saved').textContent=n?'✓ Kaydedildi':''}catch{$('saved').textContent='Kaydedilemedi'}
 }
 for(const btn of document.querySelectorAll('[data-speed]'))btn.onclick=()=>{s.value=btn.dataset.speed;update()}
-for(let e of [d,s,z])e.oninput=update
-for(let id of ['mirror','delay'])$(id).onclick=()=>{set(id,!on(id));update()}
+for(let e of [d,s,z,widthCtl])e.oninput=update
+for(let id of ['mirror','delay','voice','natural','fade'])$(id).onclick=()=>{set(id,!on(id));update()}
 $('sample').onclick=()=>{d.value='Merhaba, bugün size küçük bir hikâye anlatacağım.\n\nİlk kez kameranın karşısına geçtiğimde söyleyeceğim her şeyi ezberlemiştim. Kayıt tuşuna bastım ve ilk cümleyi unuttum.\n\nSonra derin bir nefes aldım. Karşımda bir arkadaşım varmış gibi konuşmaya başladım. İşte o anda her şey kolaylaştı.';update()}
 update()
 let pos=0,end=1,last=0,run=false,timer,frame,lock
-function paint(){pos=Math.max(0,Math.min(end,pos));t.style.transform='translateY('+(v.clientHeight*.5-z.value*spacing/200-pos)+'px) scaleX('+(on('mirror')?-1:1)+')';q.value=1000*pos/end}
-function layout(){if(r.hidden)return;let ratio=pos/end;end=t.offsetHeight;pos=ratio*end;paint()}
+function paint(){pos=Math.max(0,Math.min(end,pos));t.style.transform='translateY('+(v.clientHeight*.5-z.value*spacing/200-pos)+'px) scaleX('+(on('mirror')?-1:1)+')';q.value=1000*pos/end;remaining()}
+function layout(){if(r.hidden)return;let ratio=pos/end;end=t.offsetHeight;indexText();pos=ratio*end;paint()}
 new ResizeObserver(layout).observe(v)
 async function awake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;if(r.hidden)lock.release()}}catch{}}
-$('openReader').onclick=()=>{t.textContent=d.value.trim();t.style.fontSize=$('guide').style.fontSize=z.value+'px';$('editor').hidden=true;r.hidden=false;pos=0;orient();awake();document.documentElement.requestFullscreen?.().catch(()=>{})}
+$('openReader').onclick=()=>{t.textContent=d.value.trim();t.style.fontSize=$('guide').style.fontSize=z.value+'px';$('editor').hidden=true;r.hidden=false;pos=0;voiceMode=false;note.textContent="";orient();awake();document.documentElement.requestFullscreen?.().catch(()=>{})}
 const dock=$('dock')
 let hideTimer
 function syncDock(reveal=false){
@@ -116,10 +501,8 @@ if(auto&&reveal)hideTimer=setTimeout(()=>syncDock(),3000)
 dock.addEventListener('pointerdown',()=>clearTimeout(hideTimer))
 dock.addEventListener('pointerup',()=>syncDock(true))
 dock.addEventListener('pointercancel',()=>syncDock(true))
-function stop(){run=false;syncDock();cancelAnimationFrame(frame);clearInterval(timer);c.hidden=true;p.textContent=pos>=end?'Tekrar':pos?'Devam':'Başlat'}
-function tick(time){pos+=Math.min(100,time-last)*s.value/1000;last=time;paint();if(pos>=end)stop();else frame=requestAnimationFrame(tick)}
-function start(){c.hidden=true;syncDock();last=performance.now();frame=requestAnimationFrame(tick)}
-function toggle(){if(run)return stop();if(pos>=end){pos=0;paint()}run=true;p.textContent='Duraklat';awake()
+function stop(){run=false;silence();if(voiceMode){cursor=pos>=end?words.length:words.findIndex(w=>w.row>=Math.round(pos/lineH()));if(cursor<0)cursor=words.length;remaining()}syncDock();cancelAnimationFrame(frame);clearInterval(timer);c.hidden=true;p.textContent=pos>=end?'Tekrar':pos?'Devam':'Başlat'}
+function toggle(){if(run)return stop();if(on('voice')&&!words.length){fallback('Metinde okunabilir kelime yok');return}if(pos>=end){pos=0;paint()}run=true;p.textContent='Duraklat';awake()
 if(!pos&&on('delay')){let n=3;c.hidden=false;c.textContent=n;timer=setInterval(()=>{if(--n)c.textContent=n;else{clearInterval(timer);start()}},1000)}else start()}
 p.onclick=toggle
 $('reset').onclick=()=>{pos=0;stop();paint()}
@@ -129,7 +512,7 @@ function gapStep(delta){
 const row=pos/(z.value*spacing/100),finished=pos>=end
 spacing=Math.max(110,Math.min(220,spacing+5*delta))
 update()
-end=t.offsetHeight
+end=t.offsetHeight;indexText()
 pos=finished?end:row*z.value*spacing/100
 paint();syncDock(true)
 }
@@ -157,14 +540,14 @@ const anchor=Math.min(node.length-1,Math.floor((first+lastChar)/2))
 const offset=(pos+line/2-center(anchor,box))/line
 z.value=+z.value+delta
 t.style.fontSize=$('guide').style.fontSize=z.value+'px'
-end=t.offsetHeight
+end=t.offsetHeight;indexText()
 pos=atEnd?end:pos===0?0:center(anchor,t.getBoundingClientRect())+(offset-.5)*z.value*spacing/100
 paint();update();syncDock(true)
 }
 $('smaller').onclick=()=>sizeStep(-2)
 $('larger').onclick=()=>sizeStep(2)
 
-function change(x){s.value=+s.value+x;update()}
+function change(x){s.value=+s.value+x;update();remaining()}
 $('slower').onclick=()=>change(-7);$('faster').onclick=()=>change(7)
 const rotate=$('rotate')
 let manual=false
@@ -182,13 +565,247 @@ window.addEventListener('resize',orient)
 function pointerAxis(e){return manual?-e.clientX:e.clientY}
 
 let drag
-v.onpointerdown=e=>{v.onclick=null;v.setPointerCapture(e.pointerId);drag={y:pointerAxis(e),pos}}
+v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag={y:pointerAxis(e),pos}}
 v.onpointermove=e=>{if(!drag)return;let delta=drag.y-pointerAxis(e);if(Math.abs(delta)>6||drag.moved){drag.moved=true;pos=drag.pos+delta;paint();stop()}}
-v.onpointerup=()=>{if(drag&&!drag.moved){if(!dock.hidden)toggle();else v.onclick=()=>{v.onclick=null;syncDock(true)}}drag=null}
+let tapTimer,tapped=0,ignoreClick=false
+v.onpointerup=()=>{ignoreClick=!drag||!!drag.moved;drag=null}
+v.onclick=()=>{
+ if(ignoreClick)return
+ const now=performance.now()
+ if(tapped&&now-tapped<330){clearTimeout(tapTimer);tapped=0;rewind();return}
+ tapped=now
+ if(dock.hidden)syncDock(true)
+ else tapTimer=setTimeout(()=>{tapped=0;if(!r.hidden)toggle()},330)
+}
+dock.addEventListener('pointerdown',()=>{clearTimeout(tapTimer);tapped=0})
+
 v.onpointercancel=()=>drag=null
 document.onvisibilitychange=()=>{if(!r.hidden){if(document.hidden)stop();else awake()}}
 document.onkeydown=e=>{if(r.hidden)return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();change(e.key==='ArrowUp'?7:-7)}}
+const sheet=$('sheet'),pair=$('pair'),statusEl=$('status'),panel=$('panel')
+let installEvent,peer,link,url='',secret='',watch,timeoutId
+const pinBox=$('joinBox'),approval=$('approval'),pinField=$('pinField')
+const digits=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0')
+let pending=null,sessionCode='',pairTimer
+function clearRequest(reject=true){
+ const prev=pending;pending=null
+ if(approval.open)approval.close()
+ if(reject&&prev)prev.close()
+}
+$('decline').onclick=()=>clearRequest()
+approval.oncancel=()=>clearRequest()
+$('cancelPin').onclick=()=>pinBox.close()
+function openPin(){
+ if(scanner.open){closeCamera();scanner.close()}
+ if(sheet.open)sheet.close()
+ pinField.value='';pinField.setCustomValidity('');pinBox.showModal();pinField.focus()
+}
+$('enterCode').onclick=$('scanCode').onclick=$('anotherPin').onclick=openPin
+pinField.oninput=()=>{pinField.value=pinField.value.replace(/\D/g,'');pinField.setCustomValidity('')}
+$('pinForm').onsubmit=e=>{
+ e.preventDefault()
+ if(pinField.value===sessionCode){pinField.setCustomValidity('Diğer telefonun kodunu gir.');pinField.reportValidity();return}
+ pinBox.close()
+ remoteID=[null,'akis-v3-'+pinField.value,null]
+ $('editor').hidden=true;$('remote').hidden=false;window.scrollTo(0,0);connect()
+}
+
+let remoteID=location.hash.slice(1).match(/^control=([\w-]+)\.([a-f0-9]{32})$/)
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
+function modal(title,text){$('methods').hidden=!(title==='Kumanda bağla'||title==='Kumanda bağlantısı kesildi')||!!link;$('pinOut').hidden=true;
+ $('heading').textContent=title;$('info').textContent=text;$('qr').replaceChildren()
+ $('copyLink').hidden=$('disconnect').hidden=true
+ if(!sheet.open)sheet.showModal()
+}
+$('install').onclick=async()=>{
+ if(installEvent){const event=installEvent;installEvent=null;await event.prompt();return}
+ modal('Ana ekrana ekle','iPhone ve iPad’de Safari’de Paylaş → Ana Ekrana Ekle seçeneğini kullan.\n\nAndroid’de Chrome menüsünden Ana ekrana ekle veya Uygulamayı yükle seçeneğine dokun.')
+}
+$('closeSheet').onclick=()=>sheet.close()
+function cleanup(){clearRequest();clearTimeout(pairTimer);sessionCode='';$('remainingRemote').textContent='';$('progressRemote').style.transform='scaleX(0)';
+ clearTimeout(timeoutId);clearInterval(watch)
+ let old=peer;peer=null;link=null;url='';secret='';old?.destroy()
+ $('pairText').textContent='Telefon bağla';pair.classList.remove('active');panel.disabled=true
+}
+$('disconnect').onclick=()=>{cleanup();sheet.close()}
+function fail(){
+ cleanup()
+ if(remoteID){$('anotherPin').hidden=false;statusEl.textContent='Bağlanamadı. Kodu ve Wi-Fi bağlantısını kontrol et.';$('retry').hidden=false}
+
+ else if(sheet.open&&$('heading').textContent.includes('Kumanda'))modal('Kumanda bağlantısı kesildi','İki cihazı aynı Wi-Fi ağına bağlayıp yeniden dene.')
+ else if(!r.hidden)toast('Kumanda bağlantısı kesildi')
+}
+function showPair(){
+ modal('Kumanda bağla',link?'Telefon bağlı. Okuma ekranına geçebilirsin.':url?'Aynı Wi-Fi’daki ikinci telefonda Telefon bağla → Kod gir’i seç veya QR okut. Eşleştirme için internet gerekir.':'Bağlantı hazırlanıyor…')
+ $('disconnect').hidden=false
+ if(!link&&url){$('pinOut').hidden=false;$('pinOut').textContent=sessionCode;const qr=qrcode(0,'M');qr.addData(url);qr.make();$('qr').innerHTML=qr.createImgTag(5,20,'Kumanda bağlantısı');$('copyLink').hidden=false}
+}
+$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('info').textContent='Kumanda bağlantısı kopyalandı.'}catch{prompt('Bağlantıyı kopyala',url)}}
+function sendState(){
+ if(link?.open)link.send({ready:!r.hidden,progress:pos/end,play:p.textContent,rate:$('rate').textContent,size:z.value,gap:$('gapNow').textContent,time:$('remaining').textContent,voice:on('voice')})
+}
+function receive(state){
+ if(!state||typeof state.ready!=='boolean')return
+ clearTimeout(timeoutId)
+ panel.disabled=!state.ready
+ const statusText=state.ready?'Bağlı':'Bağlı · İlk telefonda okuma ekranına geç.'
+ if(statusEl.textContent!==statusText)statusEl.textContent=statusText
+ $('remainingRemote').textContent=state.ready?state.time:''
+ $('progressRemote').style.transform='scaleX('+(state.ready?Math.min(1,Math.max(0,Number(state.progress)||0)):0)+')'
+ $('remotePlay').textContent=state.play
+ $('remotePlay').classList.toggle('running',state.play==='Duraklat')
+ for(const [id,val] of [['remoteRate',state.voice?'Ses':state.rate],['remoteSize',state.size+' px'],['remoteGap',state.gap]]){
+ const el=$(id)
+ if(el.textContent!==val){el.textContent=val;el.classList.remove('changed');void el.offsetWidth;el.classList.add('changed')}
+ }
+ for(const b of panel.querySelectorAll('[data-cmd=slower],[data-cmd=faster]'))b.disabled=state.voice
+}
+function connect(attempt=0){
+ cleanup()
+ if(remoteID){$('anotherPin').hidden=true;statusEl.textContent='Bağlanıyor…';$('retry').hidden=true}
+ else showPair()
+ timeoutId=setTimeout(fail,30000)
+ try{
+ const config={secure:true,config:{iceServers:remoteID&&!remoteID[2]?[]:[{urls:'stun:stun.l.google.com:19302'}]}}
+ if(!remoteID)sessionCode=digits()
+ const owner=peer=remoteID?new Peer(config):new Peer('akis-v3-'+sessionCode,config)
+ owner.on('error',err=>{
+ if(peer!==owner||link?.open)return
+ if(!remoteID&&err.type==='unavailable-id'&&attempt<5)return connect(attempt+1)
+ fail()
+ })
+ owner.on('open',id=>{
+ if(owner!==peer)return
+ if(remoteID){
+ const channel=link=owner.connect(remoteID[1],{reliable:true,serialization:'json'})
+ channel.on('open',()=>{
+ if(link!==channel)return
+ if(remoteID[2])channel.send({auth:remoteID[2]})
+ else{
+ const tag=digits().slice(0,2)
+ statusEl.textContent='Doğrulama sayısı '+tag+' · İlk telefondan onayla.'
+ channel.send({request:tag})
+ clearTimeout(timeoutId);timeoutId=setTimeout(fail,47000)
+ }
+ })
+ channel.on('data',receive)
+ channel.on('close',()=>{if(channel===link)fail()})
+ channel.on('error',()=>{if(channel===link)fail()})
+ }else{
+ clearTimeout(timeoutId)
+ secret=crypto.randomUUID().replaceAll('-','')
+ url=location.origin+basePath+'#control='+id+'.'+secret
+ $('pairText').textContent='Kodu göster'
+ pairTimer=setTimeout(()=>{if(peer===owner&&!link){cleanup();if(sheet.open&&$('heading').textContent==='Kumanda bağla')modal('Kumanda bağlantısı kesildi','Kodun süresi doldu. Yeni kod için pencereyi kapatıp tekrar Telefon bağla’ya dokun.')}},300000)
+ if(sheet.open&&$('heading').textContent==='Kumanda bağla')showPair()
+ }
+ })
+ owner.on('connection',ch=>{
+ if(remoteID||link||owner!==peer)return ch.close()
+ let expiry=setTimeout(()=>ch.close(),10000)
+ ch.on('close',()=>{if(pending===ch)clearRequest(false);if(link===ch)fail()})
+ ch.on('error',()=>{if(link===ch)fail()})
+ ch.on('data',msg=>{
+ if(owner!==peer)return
+ if(ch!==link){
+ if(link||!secret||pending)return ch.close()
+ const approve=()=>{if(owner!==peer||link||!ch.open)return;clearRequest(false);clearTimeout(pairTimer);
+ clearTimeout(expiry);link=ch;$('pairText').textContent='● Kumanda bağlı';pair.classList.add('active')
+ if(sheet.open&&$('heading').textContent==='Kumanda bağla')showPair()
+ sendState();watch=setInterval(sendState,650)
+ }
+ if(msg?.auth===secret)return approve()
+ if(!sheet.open||$('pinOut').hidden||typeof msg?.request!=='string'||!/^\d{2}$/.test(msg.request))return ch.close()
+ pending=ch;clearTimeout(expiry)
+ expiry=setTimeout(()=>{if(pending===ch)clearRequest()},45000)
+ $('confirmTag').textContent=msg.request
+ $('accept').onclick=()=>{if(pending===ch)approve()}
+ approval.showModal();return
+ }
+ if(r.hidden)return
+ if(msg==='rewind')rewind()
+ else if(['play','reset','smaller','larger','slower','faster','tighter','looser'].includes(msg))$(msg).click()
+ sendState()
+ })
+ })
+ }catch{fail()}
+}
+pair.onclick=()=>peer?showPair():connect()
+$('retry').onclick=connect
+for(const b of panel.querySelectorAll('button'))b.onclick=()=>{if(link?.open)link.send(b.dataset.cmd)}
+if(remoteID){$('editor').hidden=true;$('remote').hidden=false;connect()}
+
+const scanner=$('scanner'),camera=$('camera'),statusScan=$('scanNote')
+let stream,scanTimer,scanSession=0
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+function closeCamera(){
+ ++scanSession;clearTimeout(scanTimer)
+ stream?.getTracks().forEach(track=>track.stop())
+ stream=null;camera.srcObject=null;camera.hidden=true
+}
+function decode(source,w,h){
+ if(!w||!h)return false
+ const scale=Math.min(1,900/Math.max(w,h))
+ canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+ ctx.drawImage(source,0,0,canvas.width,canvas.height)
+ const code=jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'})
+ if(!code)return false
+ let dest
+ try{dest=new URL(code.data)}catch{return false}
+ const match=dest.hash.slice(1).match(/^control=([\w-]+)\.([a-f0-9]{32})$/)
+ if(dest.origin!==location.origin||![basePath,basePath+'index.html',basePath+'v3/',basePath+'v3/index.html'].includes(dest.pathname)||!match||match[1]===peer?.id){
+ statusScan.textContent='Diğer telefonda Akış’ın oluşturduğu QR kodunu okut.'
+ return false
+ }
+ closeCamera();scanner.close();cleanup()
+ remoteID=match;$('editor').hidden=true;$('remote').hidden=false;window.scrollTo(0,0);connect()
+ return true
+}
+async function scanPhone(){
+ if(sheet.open)sheet.close()
+ closeCamera()
+ const session=scanSession
+ if(!scanner.open)scanner.showModal()
+ statusScan.textContent='Kamera açılıyor…'
+ try{
+ const live=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+ if(session!==scanSession||!scanner.open){live.getTracks().forEach(track=>track.stop());return}
+ stream=live;camera.hidden=false;camera.srcObject=stream;await camera.play()
+ statusScan.textContent='İlk telefondaki kumanda QR kodunu kameraya göster.'
+ function read(){
+ if(session!==scanSession||!scanner.open)return
+ if(camera.readyState>=2&&decode(camera,camera.videoWidth,camera.videoHeight))return
+ scanTimer=setTimeout(read,180)
+ }
+ read()
+ }catch{
+ if(session!==scanSession)return
+ closeCamera();statusScan.textContent='Kameraya erişilemedi. Kamera iznini kontrol et veya QR görselini seç.'
+ }
+}
+$('scan').onclick=$('scanAlso').onclick=scanPhone
+$('cancelScan').onclick=()=>{closeCamera();scanner.close()}
+scanner.onclose=closeCamera
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCamera();if(!document.hidden&&scanner.open&&!stream)statusScan.textContent='Kamerayı yeniden aç veya QR görselini seç.'})
+$('retryCamera').onclick=scanPhone
+$('chooseQr').onclick=()=>$('qrFile').click()
+$('qrFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value='';closeCamera()
+ const id=scanSession
+ try{
+ const img=await createImageBitmap(file)
+ if(id===scanSession&&scanner.open&&!decode(img,img.width,img.height))statusScan.textContent='Geçerli bir Akış kumanda kodu bulunamadı.'
+ img.close()
+ }catch{statusScan.textContent='Görsel okunamadı. Başka bir görsel seç.'}
+}
+$('jump').onclick=()=>{rewind();syncDock(true)}
+
 </script></html>
+
+
+
 
 
 
