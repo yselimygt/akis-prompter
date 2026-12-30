@@ -42,7 +42,25 @@ textarea{font-size:21px;line-height:1.55;color:#fafafa}textarea::placeholder{col
 #reader.wide nav #play{min-width:82px;font-size:14px}
 }
 </style>
-<main id="editor">
+<style>
+.cluster{display:flex;align-items:center;gap:3px}
+.spacing{margin-left:6px}.spacing span{text-align:center;font-size:11px;color:#d8ded6;width:62px}
+#gapNow{display:block;color:#fff;font-size:15px}
+#reader.wide #seek{position:absolute;bottom:100%;width:94%;left:3%}
+#reader.wide nav{width:100%;gap:5px}
+@container(max-width:720px){
+#reader.wide nav button{padding-inline:5px;min-width:38px}
+#reader.wide nav{gap:3px}
+#reader.wide nav #play{min-width:80px;font-size:14px}
+#smaller,.spacing{margin-left:0}
+}
+@container(max-width:630px){
+#reader.wide nav:before{content:"";order:1;width:100%;height:0}
+#reader.wide .typeControl.cluster{order:2}
+#reader.wide .spacing{margin-left:15px}
+#reader.wide nav{row-gap:1px}
+}
+</style><main id="editor">
 <header><strong><i></i>Akış</strong><small>TELEPROMPTER</small></header>
 
 <article><div class="row"><b>Konuşma metni</b><button id="sample">Örnek dene</button></div>
@@ -56,13 +74,17 @@ textarea{font-size:21px;line-height:1.55;color:#fafafa}textarea::placeholder{col
 <section id="reader" hidden>
 <div id="screen"><div id="guide"></div><div id="script"></div><div id="count" hidden></div></div>
 <button id="rotate">↻ Yatay</button><div id="dock"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Metin konumu">
-<nav><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="play" class="go">Başlat</button><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button><button class="typeControl" id="smaller" aria-label="Yazıyı küçült">A−</button><small class="typeControl" id="typeNow"></small><button class="typeControl" id="larger" aria-label="Yazıyı büyüt">A+</button></nav></div>
+<nav><button id="back">Düzenle</button><button id="reset" aria-label="Başa sar">↺</button><button id="play" class="go">Başlat</button><span class="cluster"><button id="slower" aria-label="Yavaşlat">−</button><small id="now"></small><button id="faster" aria-label="Hızlandır">+</button></span><span class="cluster typeControl"><button class="typeControl" id="smaller" aria-label="Yazıyı küçült">A−</button><small class="typeControl" id="typeNow"></small><button class="typeControl" id="larger" aria-label="Yazıyı büyüt">A+</button></span><span class="cluster typeControl spacing"><button id="tighter" aria-label="Satır aralığını azalt">−</button><span>Satır aralığı<b id="gapNow"></b></span><button id="looser" aria-label="Satır aralığını artır">+</button></span></nav></div>
 </section>
 <script>
 const $=id=>document.getElementById(id), d=$('draft'),s=$('speed'),z=$('size'),r=$('reader'),v=$('screen'),t=$('script'),p=$('play'),q=$('seek'),c=$('count')
 const on=id=>$(id).getAttribute('aria-pressed')==='true',set=(id,b)=>$(id).setAttribute('aria-pressed',b)
-try{let a=JSON.parse(localStorage.akis1);d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}catch{}
-function update(){$('typeNow').textContent=z.value+' px';
+let spacing=145;try{let a=JSON.parse(localStorage.akis1);if(a.spacing>=110&&a.spacing<=220)spacing=a.spacing;d.value=a.text;s.value=a.speed;z.value=a.size;set('mirror',a.m);set('delay',a.g)}catch{}
+function update(){
+t.style.lineHeight=spacing/100
+$('guide').style.height=spacing/100+'em'
+$('gapNow').textContent=(spacing/100).toFixed(2).replace('.',',')
+$('typeNow').textContent=z.value+' px';
 let n=d.value.trim().split(/\s+/).filter(Boolean).length
 $('stats').textContent=n+' kelime';$('openReader').disabled=!n;$('sample').hidden=!!n
 const factor=Number((s.value/35).toFixed(2)).toLocaleString('tr-TR')+'×'
@@ -70,7 +92,7 @@ $('rate').textContent=factor;$('now').textContent=factor
 s.setAttribute('aria-valuetext',factor+' normal hız')
 for(const btn of document.querySelectorAll('[data-speed]'))btn.setAttribute('aria-pressed',btn.dataset.speed===s.value)
 $('font').textContent=z.value+' px'
-try{localStorage.akis1=JSON.stringify({text:d.value,speed:s.value,size:z.value,m:on('mirror'),g:on('delay')});$('saved').textContent=n?'✓ Kaydedildi':''}catch{$('saved').textContent='Kaydedilemedi'}
+try{localStorage.akis1=JSON.stringify({spacing,text:d.value,speed:s.value,size:z.value,m:on('mirror'),g:on('delay')});$('saved').textContent=n?'✓ Kaydedildi':''}catch{$('saved').textContent='Kaydedilemedi'}
 }
 for(const btn of document.querySelectorAll('[data-speed]'))btn.onclick=()=>{s.value=btn.dataset.speed;update()}
 for(let e of [d,s,z])e.oninput=update
@@ -78,7 +100,7 @@ for(let id of ['mirror','delay'])$(id).onclick=()=>{set(id,!on(id));update()}
 $('sample').onclick=()=>{d.value='Merhaba, bugün size küçük bir hikâye anlatacağım.\n\nİlk kez kameranın karşısına geçtiğimde söyleyeceğim her şeyi ezberlemiştim. Kayıt tuşuna bastım ve ilk cümleyi unuttum.\n\nSonra derin bir nefes aldım. Karşımda bir arkadaşım varmış gibi konuşmaya başladım. İşte o anda her şey kolaylaştı.';update()}
 update()
 let pos=0,end=1,last=0,run=false,timer,frame,lock
-function paint(){pos=Math.max(0,Math.min(end,pos));t.style.transform='translateY('+(v.clientHeight*.5-z.value*.725-pos)+'px) scaleX('+(on('mirror')?-1:1)+')';q.value=1000*pos/end}
+function paint(){pos=Math.max(0,Math.min(end,pos));t.style.transform='translateY('+(v.clientHeight*.5-z.value*spacing/200-pos)+'px) scaleX('+(on('mirror')?-1:1)+')';q.value=1000*pos/end}
 function layout(){if(r.hidden)return;let ratio=pos/end;end=t.offsetHeight;pos=ratio*end;paint()}
 new ResizeObserver(layout).observe(v)
 async function awake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;if(r.hidden)lock.release()}}catch{}}
@@ -103,9 +125,19 @@ p.onclick=toggle
 $('reset').onclick=()=>{pos=0;stop();paint()}
 $('back').onclick=()=>{stop();lock?.release();if(document.fullscreenElement)document.exitFullscreen();r.hidden=true;$('editor').hidden=false}
 q.oninput=()=>{pos=q.value*end/1000;stop();paint()}
+function gapStep(delta){
+const row=pos/(z.value*spacing/100),finished=pos>=end
+spacing=Math.max(110,Math.min(220,spacing+5*delta))
+update()
+end=t.offsetHeight
+pos=finished?end:row*z.value*spacing/100
+paint();syncDock(true)
+}
+$('tighter').onclick=()=>gapStep(-1)
+$('looser').onclick=()=>gapStep(1)
 function sizeStep(delta){
 const range=document.createRange(),node=t.firstChild
-const line=+z.value*1.45
+const line=+z.value*spacing/100
 const atEnd=pos>=end
 const turned=r.classList.contains('turned')
 function center(i,box){
@@ -126,7 +158,7 @@ const offset=(pos+line/2-center(anchor,box))/line
 z.value=+z.value+delta
 t.style.fontSize=$('guide').style.fontSize=z.value+'px'
 end=t.offsetHeight
-pos=atEnd?end:pos===0?0:center(anchor,t.getBoundingClientRect())+(offset-.5)*z.value*1.45
+pos=atEnd?end:pos===0?0:center(anchor,t.getBoundingClientRect())+(offset-.5)*z.value*spacing/100
 paint();update();syncDock(true)
 }
 $('smaller').onclick=()=>sizeStep(-2)
