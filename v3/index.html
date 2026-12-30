@@ -159,9 +159,9 @@ article .row{min-height:72px}article b{font-size:20px}#draft{font-size:22px;line
 <style>@media(min-width:940px){#editor{grid-template-rows:auto auto 1fr;row-gap:18px}article{grid-row:2/4}#action{grid-column:2;position:sticky;bottom:0;align-self:start;background:#0e1012}}</style><style>
 .signature{display:block;text-align:center;margin-top:7px;font:11px system-ui;color:#989fa5;letter-spacing:.3px}
 .signature b{font-weight:600;color:#bec6cb}
-#tools #scan{min-width:44px;padding:10px}
+#tools #scan,#tools #install,#tools #pair{flex:0 0 auto}#tools #scan{min-width:44px;padding:10px}
 @media(max-width:620px){#scan span{display:none}#tools{gap:5px}#tools #pair{padding:8px}}
-@media(min-width:390px) and (max-width:620px){#tools #scan span{display:inline;font-size:12px}#tools #scan{padding:6px;gap:4px}#tools #pair{padding:6px;font-size:12px}}@media(max-width:380px){#tools #pair svg{display:none}#tools #pair{font-size:12px;padding:6px}#pairText{white-space:normal}}
+@media(min-width:390px) and (max-width:620px){#tools #scan span{display:inline;font-size:12px}#tools #scan{padding:6px;gap:4px}#tools #pair{padding:6px;font-size:12px}#pairText{max-width:90px;white-space:normal}}@media(max-width:389px){#tools #pair svg{display:none}#tools #pair{font-size:12px;padding:6px}#pairText{white-space:normal;max-width:94px}}
 #camera{width:min(300px,76vw);aspect-ratio:1;object-fit:cover;border-radius:18px;background:#111}
 #scanner small{display:block;margin:12px 0;line-height:1.5}
 #scanner{max-height:92dvh}
@@ -653,6 +653,7 @@ $('qrFile').onchange=async e=>{
 $('jump').onclick=()=>{rewind();syncDock(true)}
 
 </script></html>
+
 
 
 
