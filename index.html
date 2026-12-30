@@ -58,9 +58,20 @@ function layout(){if(r.hidden)return;let ratio=pos/end;end=t.offsetHeight;pos=ra
 new ResizeObserver(layout).observe(v)
 async function awake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;if(r.hidden)lock.release()}}catch{}}
 $('openReader').onclick=()=>{t.textContent=d.value.trim();t.style.fontSize=$('guide').style.fontSize=z.value+'px';$('editor').hidden=true;r.hidden=false;pos=0;orient();awake();document.documentElement.requestFullscreen?.().catch(()=>{})}
-function stop(){run=false;cancelAnimationFrame(frame);clearInterval(timer);c.hidden=true;p.textContent=pos>=end?'Tekrar':pos?'Devam':'Başlat'}
+const dock=$('dock')
+let hideTimer
+function syncDock(reveal=false){
+clearTimeout(hideTimer)
+const auto=run&&c.hidden&&r.classList.contains('wide')
+dock.hidden=auto&&!reveal
+if(auto&&reveal)hideTimer=setTimeout(()=>syncDock(),3000)
+}
+dock.addEventListener('pointerdown',()=>clearTimeout(hideTimer))
+dock.addEventListener('pointerup',()=>syncDock(true))
+dock.addEventListener('pointercancel',()=>syncDock(true))
+function stop(){run=false;syncDock();cancelAnimationFrame(frame);clearInterval(timer);c.hidden=true;p.textContent=pos>=end?'Tekrar':pos?'Devam':'Başlat'}
 function tick(time){pos+=Math.min(100,time-last)*s.value/1000;last=time;paint();if(pos>=end)stop();else frame=requestAnimationFrame(tick)}
-function start(){c.hidden=true;last=performance.now();frame=requestAnimationFrame(tick)}
+function start(){c.hidden=true;syncDock();last=performance.now();frame=requestAnimationFrame(tick)}
 function toggle(){if(run)return stop();if(pos>=end){pos=0;paint()}run=true;p.textContent='Duraklat';awake()
 if(!pos&&on('delay')){let n=3;c.hidden=false;c.textContent=n;timer=setInterval(()=>{if(--n)c.textContent=n;else{clearInterval(timer);start()}},1000)}else start()}
 p.onclick=toggle
@@ -75,8 +86,8 @@ function orient(){
 let portrait=matchMedia('(orientation: portrait)').matches
 if(!portrait)manual=false
 r.classList.toggle('turned',manual)
-r.classList.toggle('wide',manual||!portrait)
-rotate.hidden=!portrait
+const wasWide=r.classList.contains('wide');r.classList.toggle('wide',manual||!portrait)
+if(wasWide!==r.classList.contains("wide"))syncDock();rotate.hidden=!portrait
 rotate.textContent=manual?'↻ Dikey':'↻ Yatay'
 layout()
 }
@@ -85,13 +96,16 @@ window.addEventListener('resize',orient)
 function pointerAxis(e){return manual?-e.clientX:e.clientY}
 
 let drag
-v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag={y:pointerAxis(e),pos}}
+v.onpointerdown=e=>{v.onclick=null;v.setPointerCapture(e.pointerId);drag={y:pointerAxis(e),pos}}
 v.onpointermove=e=>{if(!drag)return;let delta=drag.y-pointerAxis(e);if(Math.abs(delta)>6||drag.moved){drag.moved=true;pos=drag.pos+delta;paint();stop()}}
-v.onpointerup=()=>{if(drag&&!drag.moved)toggle();drag=null}
+v.onpointerup=()=>{if(drag&&!drag.moved){if(!dock.hidden)toggle();else v.onclick=()=>{v.onclick=null;syncDock(true)}}drag=null}
 v.onpointercancel=()=>drag=null
 document.onvisibilitychange=()=>{if(!r.hidden){if(document.hidden)stop();else awake()}}
 document.onkeydown=e=>{if(r.hidden)return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();change(e.key==='ArrowUp'?5:-5)}}
 </script></html>
+
+
+
 
 
 
